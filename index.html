@@ -134,6 +134,13 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
 .acct b{color:var(--noodle);font-weight:normal}
 .tabs{display:flex;gap:8px}
 .tabs .dbtn{--dc:var(--broth)}
+.pcard{background:var(--panel);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.pcard .pname{font-family:var(--display);font-size:16px;line-height:1.4;color:var(--noodle);text-shadow:3px 3px 0 var(--tomato);word-break:break-all}
+.pcard .ptype{font-size:18px;color:var(--dim);line-height:1}
+.tile.hi b{color:var(--broth)}
+.tile .coin{width:10px;height:10px;margin-right:5px;vertical-align:0}
+.ptabs{margin-bottom:2px}
+.pane{display:flex;flex-direction:column;gap:12px}
 .btable tr.grow td{font-family:var(--display);font-size:8px;color:var(--dim);padding:12px 0 2px;border-top:0;text-align:left}
 .btable td.who{font-size:17px;color:var(--dim);padding-left:8px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .loading-note{color:var(--dim);margin:0}
@@ -258,7 +265,7 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
     <div class="topbar">
       <span class="mini-logo">SOUP</span>
       <button class="coinpill" id="coinBtn" aria-label="Coins: watch a video for more"><i class="coin"></i><span class="coinval">0</span></button>
-      <button class="iconbtn" id="histBtn" aria-label="Player history and best times">STATS</button>
+      <button class="iconbtn" id="histBtn" aria-label="Your profile, ranking and best times">PROFILE</button>
       <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">SND ON</button>
     </div>
     <div class="diff" id="diff" role="group" aria-label="Difficulty"></div>
@@ -273,14 +280,31 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
   <!-- LOGIN (only when Supabase is set up) -->
   <section class="screen" id="login" hidden aria-label="Who is playing">
     <div class="loginwrap">
-      <h2 class="pick">WHO'S<br>PLAYING?</h2>
-      <p class="lsub">Save your times and join the leaderboard.</p>
-      <label class="field"><span class="hlabel">NICKNAME</span><input class="tin up" id="lname" maxlength="12" placeholder="YOUR NAME" autocomplete="nickname" spellcheck="false"></label>
-      <button class="btn primary" id="guestBtn">PLAY AS GUEST</button>
-      <p class="or">or keep your scores on any device</p>
-      <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="lemail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
-      <button class="btn" id="emailBtn">SEND MAGIC LINK</button>
+      <h2 class="pick">WELCOME TO<br>THE SOUP!</h2>
+      <div class="tabs ptabs" id="ltabs" role="group" aria-label="Log in or sign up">
+        <button class="dbtn" data-p="in" aria-pressed="true">LOG IN</button>
+        <button class="dbtn" data-p="up" aria-pressed="false">SIGN UP</button>
+      </div>
+      <form class="pane" id="paneIn" novalidate>
+        <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="inEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
+        <label class="field"><span class="hlabel">PASSWORD</span><input class="tin" id="inPass" type="password" placeholder="********" autocomplete="current-password"></label>
+        <button class="btn primary" id="inBtn2" type="submit">LOG IN</button>
+        <button class="linkbtn" id="forgotBtn" type="button">FORGOT PASSWORD?</button>
+      </form>
+      <form class="pane" id="paneUp" hidden novalidate>
+        <label class="field"><span class="hlabel">NICKNAME</span><input class="tin up" id="lname" maxlength="12" placeholder="YOUR NAME" autocomplete="nickname" spellcheck="false"></label>
+        <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="upEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
+        <label class="field"><span class="hlabel">PASSWORD (8+ LETTERS)</span><input class="tin" id="upPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
+        <button class="btn primary" id="upBtn" type="submit">CREATE ACCOUNT</button>
+      </form>
+      <form class="pane" id="paneReset" hidden novalidate>
+        <p class="lsub">Choose a new password for your account.</p>
+        <label class="field"><span class="hlabel">NEW PASSWORD (8+ LETTERS)</span><input class="tin" id="newPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
+        <button class="btn primary" id="resetBtn" type="submit">SAVE PASSWORD</button>
+      </form>
       <p class="lmsg" id="lmsg" role="status"></p>
+      <p class="or" id="guestOr">or just play, no account needed</p>
+      <button class="btn" id="guestBtn">PLAY AS GUEST</button>
       <button class="linkbtn" id="offlineBtn">PLAY OFFLINE</button>
       <a class="linkbtn" href="privacy.html">PRIVACY</a>
     </div>
@@ -290,15 +314,20 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
   <section class="screen" id="hist" hidden aria-label="Player history">
     <div class="ghead">
       <button class="iconbtn" id="histBack" aria-label="Back to categories">&lt; BACK</button>
-      <div class="gtitle">SOUP STATS</div>
+      <div class="gtitle">PROFILE</div>
     </div>
     <div class="acct" id="acct" hidden></div>
     <div class="tabs" id="tabs" role="group" aria-label="Whose stats" hidden>
-      <button class="dbtn" data-t="me" aria-pressed="true">ME</button>
+      <button class="dbtn" data-t="me" aria-pressed="true">MY PROFILE</button>
       <button class="dbtn" data-t="all" aria-pressed="false">EVERYONE</button>
     </div>
     <div class="hscroll" id="paneMe">
-      <label class="namerow"><span class="hlabel" style="margin:0">PLAYER</span><input class="tin up" id="pname" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"></label>
+      <div class="pcard">
+        <div class="pname" id="pcardName">PLAYER</div>
+        <div class="ptype" id="pcardType"></div>
+        <div class="tiles" id="ptiles"></div>
+      </div>
+      <label class="namerow"><span class="hlabel" style="margin:0">NICKNAME</span><input class="tin up" id="pname" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"></label>
       <div class="tiles" id="tiles"></div>
       <div><p class="hlabel">BEST TIMES</p><table class="btable" id="btable"></table></div>
       <div><p class="hlabel">RECENT GAMES</p><div class="hlist" id="hlist"></div></div>
@@ -923,7 +952,8 @@ async function loadMe(user){
   let { data, error } = await sb.from("players").select("id,nickname,is_guest,coins,unlocked").eq("id", user.id).maybeSingle();
   if(error) throw error;
   if(!data){
-    const nickname = cleanName(store.get("soup-pending-name") || store.get("soup-name")) || "PLAYER";
+    const meta = user.user_metadata || {};
+    const nickname = cleanName(store.get("soup-pending-name") || meta.nickname || store.get("soup-name")) || "PLAYER";
     const r = await sb.from("players").insert({ id:user.id, nickname, is_guest:!!user.is_anonymous }).select("id,nickname,is_guest,coins,unlocked").single();
     if(r.error) throw r.error;
     data = r.data;
@@ -984,6 +1014,7 @@ async function saveOnline(rec){
 }
 
 async function enterMenu(){
+  if(sb && recovering){ showLogin("reset"); return; }
   if(sb && !ME && !offlineChosen){
     try{
       const { data } = await sb.auth.getSession();
@@ -996,22 +1027,42 @@ async function enterMenu(){
 
 /* ---------- Login screen ---------- */
 function lmsg(t, err){ const m = $("#lmsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
-function busy(on){ ["#guestBtn","#emailBtn"].forEach(s => $(s).disabled = on); }
-function showLogin(){
-  $("#lname").value = store.get("soup-name") || "";
-  lmsg(""); busy(false); show("login");
+function busy(on){ ["#guestBtn","#inBtn2","#upBtn","#resetBtn","#forgotBtn"].forEach(s => $(s).disabled = on); }
+let lpane = "in", recovering = false;
+// pane: "in" (log in), "up" (sign up) or "reset" (new password after a reset email)
+function setPane(p){
+  lpane = p;
+  $("#paneIn").hidden = p !== "in"; $("#paneUp").hidden = p !== "up"; $("#paneReset").hidden = p !== "reset";
+  $("#ltabs").hidden = p === "reset";
+  [...$("#ltabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.p === p));
+  ["#guestOr","#guestBtn","#offlineBtn"].forEach(s => $(s).hidden = p === "reset");
 }
+function showLogin(p){
+  $("#lname").value = store.get("soup-name") || "";
+  lmsg(""); busy(false); setPane(p || lpane); show("login");
+}
+[...$("#ltabs").children].forEach(b => b.onclick = () => { if(lpane === b.dataset.p) return; beep(660); lmsg(""); setPane(b.dataset.p); });
 const niceErr = e => {
   const m = (e && (e.message || e.error_description)) || String(e);
   if(/anonymous/i.test(m)) return "Guest play is switched off in Supabase (see the setup guide).";
   if(/rate limit/i.test(m)) return "Too many emails just now. Wait a minute and try again.";
+  if(/invalid login/i.test(m)) return "Wrong email or password.";
+  if(/not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox.";
+  if(/already registered|already been registered/i.test(m)) return "That email already has an account. Log in instead.";
+  if(/password/i.test(m) && /least|short|weak/i.test(m)) return "Password needs at least 8 letters or numbers.";
   if(/fetch|network/i.test(m)) return "Can't reach the server. Check your internet.";
   return m;
 };
+const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const backHere = () => location.origin + location.pathname;
+async function finishLogin(user){
+  await loadMe(user);
+  jingle([784,1047]); renderCats(); show("cats");
+}
 $("#lname").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,12); });
 $("#guestBtn").onclick = async () => {
   const nick = cleanName($("#lname").value);
-  if(!nick){ lmsg("Type a nickname first.", true); $("#lname").focus(); return; }
+  if(!nick){ setPane("up"); lmsg("Pick a nickname, then tap PLAY AS GUEST again.", true); $("#lname").focus(); return; }
   busy(true); lmsg("Setting the table..."); loggingIn = true;
   try{
     store.set("soup-pending-name", nick);
@@ -1022,24 +1073,72 @@ $("#guestBtn").onclick = async () => {
   }catch(e){ lmsg(niceErr(e), true); }
   finally { loggingIn = false; busy(false); }
 };
-$("#emailBtn").onclick = async () => {
-  const nick = cleanName($("#lname").value), email = $("#lemail").value.trim();
-  if(!nick){ lmsg("Type a nickname first.", true); $("#lname").focus(); return; }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ lmsg("That email doesn't look right.", true); $("#lemail").focus(); return; }
-  busy(true); lmsg("Sending...");
+// LOG IN with email + password
+$("#paneIn").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("#inEmail").value.trim(), password = $("#inPass").value;
+  if(!okEmail(email)){ lmsg("That email doesn't look right.", true); $("#inEmail").focus(); return; }
+  if(!password){ lmsg("Type your password.", true); $("#inPass").focus(); return; }
+  busy(true); lmsg("Logging in..."); loggingIn = true;
+  try{
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    $("#inPass").value = "";
+    await finishLogin(data.user);
+  }catch(err){ lmsg(niceErr(err), true); }
+  finally { loggingIn = false; busy(false); }
+};
+// SIGN UP: nickname + email + password, then confirm by email
+$("#paneUp").onsubmit = async e => {
+  e.preventDefault();
+  const nick = cleanName($("#lname").value), email = $("#upEmail").value.trim(), password = $("#upPass").value;
+  if(!nick){ lmsg("Pick a nickname.", true); $("#lname").focus(); return; }
+  if(!okEmail(email)){ lmsg("That email doesn't look right.", true); $("#upEmail").focus(); return; }
+  if(password.length < 8){ lmsg("Password needs at least 8 letters or numbers.", true); $("#upPass").focus(); return; }
+  busy(true); lmsg("Creating your account..."); loggingIn = true;
   try{
     store.set("soup-pending-name", nick);
-    const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
+    const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ nickname:nick }, emailRedirectTo: backHere() } });
     if(error) throw error;
-    lmsg("Check your inbox! Open the link on this device to start playing.");
-    beep(880);
-  }catch(e){ lmsg(niceErr(e), true); }
+    $("#upPass").value = "";
+    if(data.session){ await finishLogin(data.user); return; }
+    $("#inEmail").value = email; setPane("in");
+    lmsg("Almost there! We sent you an email. Tap the link in it to confirm, then log in."); beep(880);
+  }catch(err){ lmsg(niceErr(err), true); }
+  finally { loggingIn = false; busy(false); }
+};
+// FORGOT PASSWORD: email a reset link that comes back to this page
+$("#forgotBtn").onclick = async () => {
+  const email = $("#inEmail").value.trim();
+  if(!okEmail(email)){ lmsg("Type your email above, then tap FORGOT PASSWORD.", true); $("#inEmail").focus(); return; }
+  busy(true); lmsg("Sending...");
+  try{
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: backHere() });
+    if(error) throw error;
+    lmsg("Check your inbox for a link to choose a new password."); beep(880);
+  }catch(err){ lmsg(niceErr(err), true); }
+  finally { busy(false); }
+};
+// NEW PASSWORD (after tapping the reset link)
+$("#paneReset").onsubmit = async e => {
+  e.preventDefault();
+  const password = $("#newPass").value;
+  if(password.length < 8){ lmsg("Password needs at least 8 letters or numbers.", true); $("#newPass").focus(); return; }
+  busy(true); lmsg("Saving...");
+  try{
+    const { data, error } = await sb.auth.updateUser({ password });
+    if(error) throw error;
+    recovering = false; $("#newPass").value = ""; setPane("in");
+    await finishLogin(data.user);
+    toast("PASSWORD SAVED");
+  }catch(err){ lmsg(niceErr(err), true); }
   finally { busy(false); }
 };
 $("#offlineBtn").onclick = () => { offlineChosen = true; beep(400); renderCats(); show("cats"); };
 // the magic link can finish signing in while the login screen is open
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
-  if(ev !== "SIGNED_IN" || !session || ME || loggingIn || $("#login").hidden) return;
+  if(ev === "PASSWORD_RECOVERY"){ recovering = true; if(started && $("#loading").hidden) setTimeout(() => showLogin("reset"), 0); return; }
+  if(ev !== "SIGNED_IN" || !session || ME || loggingIn || recovering || $("#login").hidden) return;
   setTimeout(() => loadMe(session.user).then(() => { renderCats(); show("cats"); }).catch(e => lmsg(niceErr(e), true)), 0);
 });
 
@@ -1106,6 +1205,7 @@ async function renderHist(){
   const local = store.get("soup-done") || {};
   if(!online()) Object.assign(done, local);
   const words = hist.reduce((a,g)=>a+g.w,0), secs = hist.reduce((a,g)=>a+g.t,0);
+  paintProfile(hist, token);
   $("#tiles").innerHTML = [[hist.length,"games"],[words,"words"],[fmt(secs),"played"]]
     .map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
   const ks = Object.keys(DIFFS);
@@ -1119,6 +1219,21 @@ async function renderHist(){
   const cb = $("#clearBtn"); cb.classList.remove("armed");
   cb.textContent = online() ? "CLEAR MY HISTORY" : "CLEAR HISTORY";
   cb.hidden = !hist.length && !Object.keys(local).length;
+}
+// profile card: name, account type, coins, ranking and fastest bowl
+async function paintProfile(hist, token){
+  const name = ME ? ME.nickname : (store.get("soup-name") || "PLAYER");
+  $("#pcardName").textContent = name;
+  $("#pcardType").textContent = !sb ? "Saved on this device" : !ME ? "Playing offline" : ME.guest ? "Guest player" : (ME.email || "Email account");
+  const fastest = hist.length ? Math.min(...hist.map(g => g.t)) : 0;
+  const tile = (v, l, hi) => `<div class="tile${hi ? " hi" : ""}"><b>${v}</b><span>${l}</span></div>`;
+  const paint = rank => $("#ptiles").innerHTML =
+    tile(`<i class="coin"></i>${getCoins()}`, "coins", true) + tile(rank, "ranking", true) + tile(fastest ? fmt(fastest) : "-", "fastest", true);
+  paint(online() ? "..." : "-");
+  if(!online()) return;
+  const { data, error } = await sb.rpc("my_rank");
+  if(token !== histToken) return;
+  paint(!error && data && data.rank ? `#${data.rank}<span style="font-size:17px;color:var(--dim)"> /${data.players}</span>` : "-");
 }
 async function renderEveryone(token){
   const top = $("#topTable"), fast = $("#fastTable"), list = $("#allList");
