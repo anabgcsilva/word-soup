@@ -1,0 +1,1159 @@
+<title>Ooh, Soup App!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<style>
+/* Layout: one phone-sized screen; a pixel "handheld" frame on desktop, full-bleed on phones. Alphabet-soup palette on a night-kitchen ground. */
+:root{
+  --night:#16202e;      /* page ground */
+  --deep:#0e1520;       /* screen ground */
+  --panel:#223247;      /* raised tiles */
+  --tomato:#e8553e;     /* bowl, primary action */
+  --broth:#f2b33d;      /* highlight, progress */
+  --noodle:#fff1c9;     /* letters, text */
+  --mint:#5fd3b0;       /* success */
+  --dim:#8fa3bd;        /* secondary text */
+  --display:"Press Start 2P", ui-monospace, "Courier New", monospace;
+  --body:"VT323", ui-monospace, "Courier New", monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--night);color:var(--noodle);font-family:var(--body);font-size:22px;overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,241,201,.06) 1px, transparent 0);background-size:8px 8px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--broth);outline-offset:2px}
+
+.stage{height:100%;display:flex;align-items:center;justify-content:center}
+.device{position:relative;width:100%;height:100%;background:var(--deep);overflow:hidden}
+@media (min-width:520px) and (min-height:640px){
+  .device{width:400px;height:min(820px, calc(100% - 40px));border:6px solid #000;
+    box-shadow:0 0 0 6px var(--panel),0 0 0 12px #000,12px 12px 0 12px rgba(0,0,0,.45)}
+}
+/* CRT scanlines */
+.device::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px)}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding-block:20px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.pix{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ---------- Splash ---------- */
+#splash{align-items:center;justify-content:center;gap:28px;text-align:center}
+.bowlwrap{position:relative;width:256px;max-width:80%;aspect-ratio:64/48}
+.bowlwrap canvas{width:100%;height:100%}
+.floaty{position:absolute;font-family:var(--display);font-size:11px;color:var(--noodle);text-shadow:2px 2px 0 #9a5a10;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-8deg)}}
+.logo{font-family:var(--display);line-height:1.5;margin:0}
+.logo .ooh{display:block;font-size:16px;color:var(--broth);letter-spacing:2px}
+.logo .name{display:block;font-size:30px;color:var(--noodle);text-shadow:4px 4px 0 var(--tomato),8px 8px 0 #000}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.pop2{animation:pop .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.tagline{color:var(--dim);margin:0}
+.blink{font-family:var(--display);font-size:10px;color:var(--noodle);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Loading ---------- */
+#loading{align-items:center;justify-content:center;gap:22px;text-align:center}
+.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.drop{position:absolute;top:-30px;font-family:var(--display);font-size:14px;color:var(--noodle);opacity:.5;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+.loadtitle{font-family:var(--display);font-size:14px;color:var(--broth);margin:0;line-height:1.6}
+.bar{width:100%;max-width:280px;height:28px;border:4px solid var(--noodle);padding:3px;display:flex;gap:3px;background:#000}
+.bar i{flex:1;background:var(--tomato);visibility:hidden}
+.bar i.on{visibility:visible}
+.pct{font-family:var(--display);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{color:var(--dim);min-height:2.4em;max-width:280px;margin:0}
+
+/* ---------- Categories ---------- */
+#cats{gap:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.topbar .mini-logo{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.mini-logo{font-family:var(--display);font-size:12px;color:var(--noodle);text-shadow:2px 2px 0 var(--tomato)}
+.iconbtn{background:var(--panel);border:3px solid #000;box-shadow:3px 3px 0 #000;padding:6px 10px;font-family:var(--display);font-size:10px}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0;color:var(--broth)}
+.diff{display:flex;gap:8px}
+.dbtn{flex:1;font-family:var(--display);font-size:9px;padding:9px 4px;border:3px solid #000;box-shadow:3px 3px 0 #000;background:var(--panel);color:var(--dim)}
+.dbtn[aria-pressed="true"]{background:var(--dc);color:#000}
+.dbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.dbtn .pep{display:flex;justify-content:center;gap:3px;margin-top:6px}
+.dbtn .pep i{width:6px;height:6px;background:currentColor}
+.dinfo{margin:-6px 0 0;font-size:19px;color:var(--dim);line-height:1.1}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow-y:auto;padding:4px 6px 10px 0;flex:1;align-content:start}
+.cat{position:relative;background:var(--panel);border:3px solid #000;box-shadow:4px 4px 0 #000;padding:14px 10px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;transition:transform .08s}
+.cat:hover{transform:translate(-1px,-1px)}
+.cat:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.cat canvas{width:48px;height:48px}
+.cat .cname{font-family:var(--display);font-size:10px;line-height:1.5}
+.cat .cmeta{font-size:18px;color:var(--dim);line-height:1}
+.cat .star{position:absolute;top:10px;right:7px;font-family:var(--display);font-size:7px;color:var(--mint)}
+.pickrow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.pickrow .pick{margin:0;flex:1;min-width:0}
+/* ---------- Login ---------- */
+#login{justify-content:center}
+.loginwrap{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:4px 6px 6px 3px}
+.loginwrap .pick{margin:0 0 2px}
+.lsub,.or{margin:0;color:var(--dim)}
+.or{text-align:center;margin-top:8px}
+.field{display:flex;flex-direction:column;gap:7px}
+.lmsg{margin:0;min-height:1.2em;color:var(--mint);line-height:1.1}
+.lmsg.err{color:#ff8a75}
+.linkbtn{background:none;border:0;color:var(--dim);font-family:var(--display);font-size:9px;padding:10px;text-decoration:underline;align-self:center}
+.btn:disabled{opacity:.55;cursor:wait}
+.cat::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
+
+/* ---------- History ---------- */
+#hist{gap:12px}
+.hscroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:2px 6px 10px 0}
+.hlabel{font-family:var(--display);font-size:10px;color:var(--broth);margin:4px 0 0;line-height:1.5}
+.namerow{display:flex;gap:8px;align-items:center}
+.tin{flex:1;min-width:0;width:100%;font-family:var(--display);font-size:11px;background:#0a0f17;color:var(--noodle);border:3px solid #000;box-shadow:0 0 0 2px var(--panel);padding:10px 8px;border-radius:0}
+.tin.up{text-transform:uppercase}
+.tin:focus{outline:3px solid var(--broth);outline-offset:2px}
+.tin::placeholder{color:#4a5b72}
+.acct{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--dim);line-height:1.1}
+.acct span{flex:1;min-width:0}
+.acct b{color:var(--noodle);font-weight:normal}
+.tabs{display:flex;gap:8px}
+.tabs .dbtn{--dc:var(--broth)}
+.btable tr.grow td{font-family:var(--display);font-size:8px;color:var(--dim);padding:12px 0 2px;border-top:0;text-align:left}
+.btable td.who{font-size:17px;color:var(--dim);padding-left:8px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loading-note{color:var(--dim);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--panel);border:3px solid #000;box-shadow:3px 3px 0 #000;padding:9px 4px;text-align:center}
+.tile b{display:block;font-family:var(--display);font-size:13px;font-weight:normal;color:var(--noodle);font-variant-numeric:tabular-nums;margin-bottom:6px}
+.tile span{font-size:17px;color:var(--dim);line-height:1}
+.btable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.btable th{font-family:var(--display);font-size:8px;color:var(--dim);font-weight:normal;padding:0 0 6px;text-align:right}
+.btable th:first-child{text-align:left}
+.btable th+th{padding-left:10px}
+.btable td{padding:5px 0;border-top:2px solid var(--panel);font-size:19px;text-align:right;color:var(--noodle)}
+.btable td:first-child{text-align:left;font-family:var(--display);font-size:8px;color:var(--c)}
+.btable td.none{color:#3c4d63}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid #000;padding:6px 8px;border-left:6px solid var(--c);font-size:18px;line-height:1.1}
+.hrow .hc{flex:1;min-width:0}
+.hrow .hc b{display:block;font-family:var(--display);font-size:8px;font-weight:normal;color:var(--noodle);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .hc span{color:var(--dim)}
+.hrow .ht{font-family:var(--display);font-size:10px;color:var(--noodle);text-align:right}
+.hrow .ht i{display:block;font-style:normal;font-size:7px;color:var(--mint);margin-top:3px}
+.empty{color:var(--dim);margin:0}
+.danger{background:var(--panel);color:var(--dim)}
+.danger.armed{background:var(--tomato);color:var(--noodle)}
+
+/* ---------- Game ---------- */
+#game{gap:12px}
+.ghead{display:flex;align-items:center;gap:10px}
+.ghead .gtitle{flex:1;min-width:0;font-family:var(--display);font-size:11px;line-height:1.5;color:var(--c,var(--broth));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;justify-content:space-between;font-size:20px;color:var(--dim);font-variant-numeric:tabular-nums}
+.stats b{color:var(--noodle);font-weight:normal}
+.gridbox{border:4px solid #000;box-shadow:0 0 0 3px var(--c,var(--broth)),5px 5px 0 3px #000;background:#0a0f17;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none;margin:3px}
+.grid{display:grid;gap:2px}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:clamp(11px,3.4vw,14px);
+  color:var(--noodle);background:#141d2b;position:relative}
+.cell.sel{background:var(--broth);color:#000}
+.cell.found{color:#000}
+.cell.anchor{outline:2px dashed var(--broth);outline-offset:-2px}
+.cell.hint{animation:hint .5s steps(2) 4}
+@keyframes hint{50%{background:var(--mint);color:#000}}
+.words{display:flex;flex-wrap:wrap;gap:6px 8px;align-content:flex-start;overflow-y:auto;flex:1;min-height:0}
+.word{font-family:var(--display);font-size:9px;padding:6px 7px;background:var(--panel);border:2px solid #000;line-height:1}
+.word.got{text-decoration:line-through;text-decoration-thickness:2px;color:#000}
+.gfoot{display:flex;gap:10px}
+.btn{flex:1;font-family:var(--display);font-size:10px;padding:12px 8px;border:3px solid #000;box-shadow:4px 4px 0 #000;background:var(--panel)}
+.btn.primary{background:var(--tomato)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-size:16px;color:var(--noodle);
+  text-shadow:3px 3px 0 var(--tomato),5px 5px 0 #000;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.go{animation:toast .9s ease-out forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-80%) scale(1)}100%{opacity:0;transform:translate(-50%,-120%)}}
+
+/* ---------- Win ---------- */
+.win{position:absolute;inset:0;z-index:30;background:rgba(10,15,23,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+.win[hidden]{display:none!important}
+.wincard{background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--broth),8px 8px 0 4px #000;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:14px;width:100%;max-width:320px;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.wincard h3{font-family:var(--display);font-size:20px;line-height:1.4;margin:0;color:var(--noodle);text-shadow:3px 3px 0 var(--tomato)}
+.wincard p{margin:0;color:var(--dim)}
+.wincard .big{font-family:var(--display);font-size:14px;color:var(--broth);font-variant-numeric:tabular-nums}
+.wincard .row{display:flex;gap:10px}
+.wincard .rank{font-family:var(--display);font-size:9px;line-height:1.7;color:var(--mint);min-height:1em}
+/* ---------- Hint offer + practice ad ---------- */
+.offer .wincard{box-shadow:0 0 0 4px var(--mint),8px 8px 0 4px #000}
+.offer .wincard h3{font-size:16px;text-shadow:3px 3px 0 #1d7a62}
+.adscreen{position:absolute;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;color:#fff;font-family:system-ui,sans-serif}
+.adscreen[hidden]{display:none!important}
+.adtop{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-size:13px;color:#ccc}
+.adtop .adtag{background:#f2b33d;color:#000;font-weight:700;padding:2px 6px;border-radius:3px;font-size:11px;margin-right:8px}
+.adclose{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-family:system-ui,sans-serif}
+.advideo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;
+  background:linear-gradient(135deg,#3a1c71,#d76d77,#ffaf7b);background-size:300% 300%;animation:adbg 4s ease infinite}
+@keyframes adbg{50%{background-position:100% 100%}}
+.advideo .adbrand{font-size:28px;font-weight:800;letter-spacing:1px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.advideo p{margin:0;font-size:16px;max-width:260px}
+.adbar{height:4px;background:rgba(255,255,255,.2)}
+.adbar i{display:block;height:100%;width:0;background:#f2b33d;transition:width 1s linear}
+.adfoot{padding:12px 14px;font-size:12px;color:#999;text-align:center}
+/* ---------- Coins ---------- */
+.coin{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--broth);box-shadow:inset -2px -2px 0 #b8801a,inset 2px 2px 0 #ffe08a,0 0 0 2px #000;vertical-align:-1px;margin-right:6px}
+.coinpill{display:flex;align-items:center;background:#000;border:3px solid #000;box-shadow:0 0 0 2px var(--broth),3px 3px 0 2px #000;padding:5px 8px 5px 7px;font-family:var(--display);font-size:10px;color:var(--broth);font-variant-numeric:tabular-nums}
+.coinpill:active{transform:translate(2px,2px)}
+.bump{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.cat.locked canvas{opacity:.35;filter:grayscale(1)}
+.cat.locked .cname{color:var(--dim)}
+.cat.locked .star{display:flex;align-items:center;color:var(--broth);font-size:8px}
+.cat.locked .star .coin{width:8px;height:8px;margin-right:4px}
+.wincoins{display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;color:var(--broth)}
+.btn.adbtn{background:var(--mint);color:#000}
+.confetti{position:absolute;width:8px;height:8px;top:-10px;animation:fall 2.2s linear forwards}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+
+<div class="stage">
+<div class="device" id="device">
+
+  <!-- SPLASH -->
+  <section class="screen" id="splash" aria-label="Splash">
+    <div class="bowlwrap">
+      <canvas id="bowl" class="pix" width="64" height="48"></canvas>
+      <span class="floaty" style="left:30%;top:42%">S</span>
+      <span class="floaty" style="left:42%;top:45%;animation-delay:.3s">O</span>
+      <span class="floaty" style="left:54%;top:43%;animation-delay:.6s">U</span>
+      <span class="floaty" style="left:65%;top:46%;animation-delay:.9s">P</span>
+    </div>
+    <h1 class="logo"><span class="ooh pop">OOH,</span><span class="name pop2">SOUP APP!</span></h1>
+    <p class="tagline">A bowl full of hidden words</p>
+    <button class="blink" id="startBtn" style="background:none;border:0;padding:8px">TAP TO START</button>
+  </section>
+
+  <!-- LOADING -->
+  <section class="screen" id="loading" hidden aria-label="Loading">
+    <div class="rain" id="rain"></div>
+    <p class="loadtitle">COOKING<br>LETTERS...</p>
+    <div class="bar" id="bar"></div>
+    <div class="pct" id="pct">0%</div>
+    <p class="tip" id="tip"></p>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="screen" id="cats" hidden aria-label="Categories">
+    <div class="topbar">
+      <span class="mini-logo">SOUP</span>
+      <button class="coinpill" id="coinBtn" aria-label="Coins: watch a video for more"><i class="coin"></i><span class="coinval">0</span></button>
+      <button class="iconbtn" id="histBtn" aria-label="Player history and best times">STATS</button>
+      <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">SND ON</button>
+    </div>
+    <div class="diff" id="diff" role="group" aria-label="Difficulty"></div>
+    <p class="dinfo" id="dinfo"></p>
+    <div class="pickrow">
+      <button class="iconbtn" id="pickBack" hidden aria-label="All categories">&lt; ALL</button>
+      <h2 class="pick" id="pickTitle">PICK A FLAVOR</h2>
+    </div>
+    <div class="catgrid" id="catgrid"></div>
+  </section>
+
+  <!-- LOGIN (only when Supabase is set up) -->
+  <section class="screen" id="login" hidden aria-label="Who is playing">
+    <div class="loginwrap">
+      <h2 class="pick">WHO'S<br>PLAYING?</h2>
+      <p class="lsub">Save your times and join the leaderboard.</p>
+      <label class="field"><span class="hlabel">NICKNAME</span><input class="tin up" id="lname" maxlength="12" placeholder="YOUR NAME" autocomplete="nickname" spellcheck="false"></label>
+      <button class="btn primary" id="guestBtn">PLAY AS GUEST</button>
+      <p class="or">or keep your scores on any device</p>
+      <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="lemail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
+      <button class="btn" id="emailBtn">SEND MAGIC LINK</button>
+      <p class="lmsg" id="lmsg" role="status"></p>
+      <button class="linkbtn" id="offlineBtn">PLAY OFFLINE</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="screen" id="hist" hidden aria-label="Player history">
+    <div class="ghead">
+      <button class="iconbtn" id="histBack" aria-label="Back to categories">&lt; BACK</button>
+      <div class="gtitle">SOUP STATS</div>
+    </div>
+    <div class="acct" id="acct" hidden></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Whose stats" hidden>
+      <button class="dbtn" data-t="me" aria-pressed="true">ME</button>
+      <button class="dbtn" data-t="all" aria-pressed="false">EVERYONE</button>
+    </div>
+    <div class="hscroll" id="paneMe">
+      <label class="namerow"><span class="hlabel" style="margin:0">PLAYER</span><input class="tin up" id="pname" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"></label>
+      <div class="tiles" id="tiles"></div>
+      <div><p class="hlabel">BEST TIMES</p><table class="btable" id="btable"></table></div>
+      <div><p class="hlabel">RECENT GAMES</p><div class="hlist" id="hlist"></div></div>
+      <button class="btn danger" id="clearBtn">CLEAR HISTORY</button>
+    </div>
+    <div class="hscroll" id="paneAll" hidden>
+      <div><p class="hlabel">TOP PLAYERS</p><table class="btable" id="topTable"></table></div>
+      <div><p class="hlabel" id="fastLabel">FASTEST BOWLS</p><table class="btable" id="fastTable"></table></div>
+      <div><p class="hlabel">LATEST GAMES</p><div class="hlist" id="allList"></div></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="game" hidden aria-label="Game">
+    <div class="ghead">
+      <button class="iconbtn" id="backBtn" aria-label="Back to categories">&lt; BACK</button>
+      <div class="gtitle" id="gtitle"></div>
+    </div>
+    <div class="stats"><span>FOUND <b id="foundCt">0/8</b></span><span>TIME <b id="timer">0:00</b></span></div>
+    <div class="gridbox" id="gridbox"><div class="grid" id="grid"></div></div>
+    <div class="words" id="words"></div>
+    <div class="gfoot">
+      <button class="btn" id="hintBtn">AD HINT</button>
+      <button class="btn primary" id="newBtn">NEW BOWL</button>
+    </div>
+    <div class="win" id="win" hidden>
+      <div class="wincard">
+        <h3>SOUP'S<br>DONE!</h3>
+        <p id="winMsg">You found every word.</p>
+        <div class="big" id="winTime"></div>
+        <div class="wincoins"><i class="coin"></i><span id="winCoins">+0 COINS</span></div>
+        <div class="rank" id="winRank"></div>
+        <button class="btn adbtn" id="winDouble">WATCH AD: x2 COINS</button>
+        <div class="row">
+          <button class="btn" id="winCats">MENU</button>
+          <button class="btn primary" id="winAgain">AGAIN</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPUPS (used on every screen) -->
+    <div class="win offer" id="offer" hidden>
+      <div class="wincard">
+        <h3 id="offerTitle">FREE HINT?</h3>
+        <p id="offerMsg">Watch a short video and we'll light up the first letter of a word.</p>
+        <div class="row">
+          <button class="btn" id="offerNo">NO THANKS</button>
+          <button class="btn primary" id="offerYes">WATCH</button>
+        </div>
+      </div>
+    </div>
+    <div class="adscreen" id="practiceAd" hidden aria-label="Practice ad">
+      <div class="adtop"><span><span class="adtag">AD</span><span id="adCount">Reward in 5</span></span><button class="adclose" id="adClose">Close</button></div>
+      <div class="advideo"><div class="adbrand">NOODLE&nbsp;CO.</div><p>Practice ad. Real video ads from Google appear here once AdSense is set up.</p></div>
+      <div class="adbar"><i id="adProg"></i></div>
+      <div class="adfoot"><span id="adFoot">Watch to the end to get your reward</span></div>
+    </div>
+
+</div>
+</div>
+
+<script>
+/* =====================================================================
+   SUPABASE SETTINGS: the only lines you need to edit to go online.
+   Paste your Project URL and your Publishable key (older projects call
+   it the "anon public" key) between the quotes below.
+   Leave both empty and the game simply saves on this device only.
+   ===================================================================== */
+const SUPABASE_URL = "https://pggctarowhrdhjnmroqw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_f9ai1WDRxfux_LiN8H9I9A_djQxKged";
+
+/* VIDEO ADS (Google AdSense "H5 Games Ads"): players watch a short
+   video to unlock a hint.
+   - Leave ADSENSE_ID empty: a pretend practice ad plays instead.
+   - Paste your ID (looks like "ca-pub-1234567890123456") and keep
+     ADS_TEST_MODE = true: Google shows test ads (no money, safe to tap).
+   - When AdSense has approved your site, set ADS_TEST_MODE = false
+     for real ads that earn money. */
+const ADSENSE_ID = "";
+const ADS_TEST_MODE = true;
+/* ===================================================================== */
+
+(() => {
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- Categories: main groups, each with flavors (subcategories) inside ----------
+   To add a flavor, copy one line inside "subs" and change id, name and words.
+   Keep the id unique. Words: CAPITALS, no spaces, 13 letters max. */
+const ICONS = {
+  paw:[".##..##.",".##..##.","........","##....##","##.##.##","..####..",".######.","..####.."], ocean:["........","...###..","#.#####.","######o#","#.######","...####.","....##..","........"], clap:["#o#o#o#o","o#o#o#o#","########","#......#","#.####.#","#......#","########","........"], wand:[".....o..","....ooo.",".....o..","....#...","...#....","..#.....",".#......","#......."], fire:["...#....","...##...","..###...","..####..",".##o##..",".#ooo##.",".#ooo#..","..###..."],
+  tv:["..#..#..","...##...","########","#oooooo#","#oooooo#","#oooooo#","########",".#....#."], ball:["..####..",".#o##o#.","#oo##oo#","########","########","#oo##oo#",".#o##o#.","..####.."], note:["...#####","...#####","...#...#","...#...#",".###.###","########","####.###",".##...#."], globe:["..####..",".#xx#x#.","#xxx##x#","#x#xxx##","##xx#xx#","#x##xx##",".#xx#x#.","..####.."], rocket:["...##...","..####..","..#oo#..","..####..","..####..",".######.",".#.##.#.","...oo..."], snack:["..####..",".#o##o#.","########","oooooooo","########","xxxxxxxx",".######.","........"],
+};
+const GROUPS = [
+  { id:"animals", name:"ANIMALS", c:"#5fd3b0", icon:"paw", subs:[
+    { id:"animals", name:"GENERAL", words:["LION","TIGER","ZEBRA","GIRAFFE","MONKEY","PANDA","KOALA","RABBIT","TURTLE","PARROT","PENGUIN","ELEPHANT","DOLPHIN","FOX","OWL","CAMEL","HIPPO","SLOTH","WOLF","KANGAROO"] },
+    { id:"ocean", name:"OCEAN", c:"#3fc4d6", icon:"ocean", words:["SHARK","WHALE","CORAL","OCTOPUS","CRAB","SEAHORSE","JELLYFISH","WAVE","SHELL","REEF","SQUID","OYSTER","TURTLE","LOBSTER"] },
+    { id:"farm", name:"FARM", c:"#ffd36e", words:["COW","PIG","HORSE","SHEEP","GOAT","CHICKEN","DUCK","DONKEY","ROOSTER","TURKEY","LLAMA","GOOSE","BULL","LAMB","PONY","TRACTOR"] },
+    { id:"jungle", name:"JUNGLE", c:"#8be37a", words:["GORILLA","LEOPARD","CHEETAH","HIPPO","RHINO","JAGUAR","TOUCAN","PYTHON","MONKEY","HYENA","CROCODILE","CHAMELEON","SLOTH","PARROT","TAPIR","ANACONDA"] },
+    { id:"pets", name:"PETS", c:"#ff8fa3", words:["DOG","CAT","HAMSTER","GOLDFISH","PARROT","RABBIT","TURTLE","PUPPY","KITTEN","CANARY","GERBIL","LIZARD","FERRET","MOUSE","LEASH","COLLAR"] },
+  ]},
+  { id:"movies", name:"MOVIES", c:"#ff8fa3", icon:"clap", subs:[
+    { id:"movies", name:"GENERAL", words:["TITANIC","AVATAR","JAWS","ROCKY","GREASE","MATRIX","INCEPTION","GLADIATOR","BARBIE","JOKER","DUNE","ALIEN","PSYCHO","GODFATHER","OPPENHEIMER","CASABLANCA"] },
+    { id:"potter", name:"HARRY POTTER", c:"#b48cff", icon:"wand", words:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","WAND","SPELL","POTION","OWL","BROOM","SNITCH","QUIDDITCH","WIZARD","DOBBY","CASTLE"] },
+    { id:"hunger", name:"HUNGER GAMES", c:"#e8553e", icon:"fire", words:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOL","DISTRICT","TRIBUTE","ARENA","REAPING","MOCKINGJAY","ARROW","BERRIES","SPONSOR"] },
+    { id:"animation", name:"ANIMATION", c:"#ffd36e", words:["SHREK","FROZEN","MOANA","COCO","ENCANTO","CARS","BAMBI","DUMBO","ALADDIN","MULAN","TANGLED","RATATOUILLE","ZOOTOPIA","MINIONS","BRAVE","PINOCCHIO"] },
+    { id:"starwars", name:"STAR WARS", c:"#6fb7ff", words:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FORCE","DROID","EWOK","TATOOINE","LIGHTSABER","REY","FALCON","EMPIRE","REBEL"] },
+  ]},
+  { id:"series", name:"TV SERIES", c:"#ffd36e", icon:"tv", subs:[
+    { id:"series", name:"GENERAL", words:["FRIENDS","LOST","DEXTER","SHERLOCK","WEDNESDAY","BRIDGERTON","SEINFELD","NARCOS","OZARK","EUPHORIA","SUCCESSION","HOUSE","MERLIN","GLEE","DARK","SURVIVOR"] },
+    { id:"friends", name:"FRIENDS", c:"#ff9f5a", words:["RACHEL","ROSS","MONICA","CHANDLER","JOEY","PHOEBE","GUNTHER","JANICE","CENTRALPERK","MARCEL","EMMA","PIVOT","MIKE","CAROL","BEN","JUDY"] },
+    { id:"stranger", name:"STRANGER THINGS", c:"#e8553e", words:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","UPSIDEDOWN","DEMOGORGON","VECNA"] },
+  ]},
+  { id:"sports", name:"SPORTS", c:"#8be37a", icon:"ball", subs:[
+    { id:"sports", name:"GENERAL", words:["SOCCER","TENNIS","GOLF","RUGBY","BOXING","SKIING","HOCKEY","CRICKET","SURFING","KARATE","CYCLING","BASEBALL","ROWING","FENCING","JUDO","VOLLEYBALL"] },
+    { id:"football", name:"FOOTBALL", c:"#5fd3b0", words:["GOAL","PENALTY","KEEPER","STRIKER","OFFSIDE","CORNER","REFEREE","STADIUM","DRIBBLE","HEADER","TACKLE","WINGER","CAPTAIN","TROPHY","PITCH","FREEKICK"] },
+    { id:"olympics", name:"OLYMPICS", c:"#f2b33d", words:["MEDAL","GOLD","SILVER","BRONZE","TORCH","PODIUM","SPRINT","MARATHON","HURDLES","JAVELIN","DISCUS","ARCHERY","DIVING","RELAY","GYMNAST","SWIMMING"] },
+  ]},
+  { id:"music", name:"MUSIC", c:"#ff9f5a", icon:"note", subs:[
+    { id:"music", name:"GENERAL", words:["SONG","LYRICS","CHORUS","MELODY","RHYTHM","TEMPO","BAND","CONCERT","ALBUM","SINGER","STAGE","VOLUME","BEAT","HARMONY","ENCORE","MICROPHONE"] },
+    { id:"instruments", name:"INSTRUMENTS", c:"#ffd36e", words:["GUITAR","PIANO","DRUMS","VIOLIN","FLUTE","HARP","TRUMPET","CELLO","BANJO","UKULELE","SAXOPHONE","CLARINET","TUBA","ORGAN","OBOE","TAMBOURINE"] },
+    { id:"genres", name:"GENRES", c:"#b48cff", words:["ROCK","POP","JAZZ","BLUES","DISCO","FUNK","REGGAE","HIPHOP","OPERA","PUNK","METAL","SOUL","FADO","SAMBA","TECHNO","COUNTRY"] },
+  ]},
+  { id:"world", name:"WORLD", c:"#7ad0ff", icon:"globe", subs:[
+    { id:"countries", name:"COUNTRIES", words:["BRAZIL","PORTUGAL","FRANCE","JAPAN","EGYPT","MEXICO","CANADA","ITALY","SPAIN","CHINA","INDIA","KENYA","PERU","CHILE","GREECE","NORWAY"] },
+    { id:"capitals", name:"CAPITALS", c:"#5fd3b0", words:["LISBON","PARIS","LONDON","MADRID","ROME","BERLIN","TOKYO","CAIRO","OTTAWA","LIMA","ATHENS","OSLO","DUBLIN","VIENNA","BRASILIA","NAIROBI"] },
+    { id:"space", name:"OUTER SPACE", c:"#6fb7ff", icon:"rocket", words:["PLANET","ROCKET","COMET","GALAXY","ORBIT","MOON","STAR","ALIEN","ASTEROID","NEBULA","SATURN","MARS","COSMOS","METEOR"] },
+  ]},
+  { id:"food", name:"FOOD", c:"#f2b33d", icon:"snack", subs:[
+    { id:"snacks", name:"SNACKS", words:["PIZZA","PASTA","TACO","NOODLE","BURGER","DONUT","COOKIE","CHEESE","BANANA","MANGO","WAFFLE","SUSHI","POPCORN","PICKLE"] },
+    { id:"fruits", name:"FRUITS", c:"#8be37a", words:["APPLE","BANANA","MANGO","CHERRY","GRAPE","LEMON","ORANGE","PEACH","PEAR","KIWI","PAPAYA","MELON","PLUM","COCONUT","PINEAPPLE","STRAWBERRY"] },
+    { id:"sweets", name:"SWEETS", c:"#ff8fa3", words:["CAKE","COOKIE","DONUT","BROWNIE","PUDDING","CUPCAKE","MUFFIN","CANDY","WAFFLE","PANCAKE","CHURRO","FUDGE","TART","MACARON","ICECREAM","CHOCOLATE"] },
+  ]},
+];
+// flat list of every flavor; "label" is the short name shown in game
+const CATS = GROUPS.flatMap(g => g.subs.map(sub => ({ ...sub, group:g, c:sub.c || g.c, icon:ICONS[sub.icon || g.icon],
+  label: sub.name === "GENERAL" ? g.name : sub.name })));
+const catById = id => CATS.find(c => c.id === id);
+
+/* ---------- Coins ----------
+   PRICES: coins needed to unlock a flavor. Flavors not listed here are free.
+   (When Supabase is connected, prices come from its "shop_items" table instead.) */
+const PRICES = { ocean:40, farm:30, jungle:30, pets:30, potter:60, hunger:60, animation:40, starwars:60,
+  friends:50, stranger:60, football:40, olympics:40, instruments:30, genres:30, capitals:40, space:50, fruits:30, sweets:30 };
+const START_COINS = 50;   // coins a new player starts with
+const AD_COINS = 15;      // coins for watching a video from the coin button
+const coinsFor = (d, hints) => ({ easy:10, medium:20, hard:35 }[d] || 10) + (hints ? 0 : 5); // + 5 if no hints used
+CATS.forEach(c => c.price = PRICES[c.id] || 0);
+const PALETTE = ["#f2b33d","#5fd3b0","#ff8fa3","#6fb7ff","#b48cff","#ffd36e","#8be37a","#ff9f5a"];
+/* Difficulty: grid size, how many words, which directions words can run in */
+const D_FWD  = [[0,1],[1,0]];                                   // right, down
+const D_DIAG = [[0,1],[1,0],[1,1],[-1,1]];                      // + diagonals
+const D_ALL  = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]]; // + backwards
+const DIFFS = {
+  easy:   { name:"EASY",   pep:1, dc:"#5fd3b0", size:8,  pick:6,  dirs:D_FWD,  hint:5,  info:"8x8 bowl · 6 words · across & down" },
+  medium: { name:"MEDIUM", pep:2, dc:"#f2b33d", size:11, pick:8,  dirs:D_DIAG, hint:10, info:"11x11 bowl · 8 words · + diagonals" },
+  hard:   { name:"HARD",   pep:3, dc:"#e8553e", size:13, pick:12, dirs:D_ALL,  hint:20, info:"13x13 bowl · 12 words · + backwards!" },
+};
+let diff = DIFFS[store.get("soup-diff")] ? store.get("soup-diff") : "medium";
+let SIZE = 11, PICK = 8, DIRS = D_DIAG;
+// best times: medium keeps the old key so earlier records carry over
+const bestKey = (catId, d) => d === "medium" ? catId : catId + ":" + d;
+
+function drawIcon(cv, map, color){
+  const g = cv.getContext("2d"); cv.width = 8; cv.height = 8;
+  const cols = { "#":color, "o":"#fff1c9", "x":"#5fd3b0" };
+  map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(cols[ch]){ g.fillStyle=cols[ch]; g.fillRect(x,y,1,1);} }));
+}
+
+/* ---------- Sound (starts only after a tap) ---------- */
+let actx = null, soundOn = store.get("soup-sound") !== false;
+function beep(freq=440, dur=.07, type="square", vol=.05, when=0){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const jingle = notes => notes.forEach((f,i)=>beep(f,.12,"square",.05,i*.1));
+const soundBtn = $("#soundBtn");
+const paintSound = () => soundBtn.textContent = soundOn ? "SND ON" : "SND OFF";
+soundBtn.onclick = () => { soundOn = !soundOn; store.set("soup-sound", soundOn); paintSound(); beep(660); };
+paintSound();
+
+/* ---------- Screens ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id); }
+
+/* ---------- Splash bowl (pixel canvas) ---------- */
+const bowl = $("#bowl"), bg = bowl.getContext("2d");
+let frame = 0, splashRAF;
+function drawBowl(){
+  bg.clearRect(0,0,64,48);
+  const cx = 32;
+  // steam
+  for(let k=0;k<3;k++){
+    const x0 = 20 + k*12;
+    for(let y=2;y<16;y++){
+      const x = Math.round(x0 + Math.sin((y + frame*.25 + k*2)/2.2)*2);
+      if((y + Math.floor(frame/3)) % 5 !== 0){ bg.fillStyle = "rgba(255,241,201," + (0.15 + (y/16)*0.35) + ")"; bg.fillRect(x,y,1,1); }
+    }
+  }
+  for(let y=16;y<48;y++) for(let x=0;x<64;x++){
+    const dx = x-cx;
+    const rim = (dx*dx)/(28*28) + ((y-20)*(y-20))/(6*6);
+    const broth = (dx*dx)/(25*25) + ((y-20)*(y-20))/(4*4);
+    const body = y>=20 && (dx*dx)/(28*28) + ((y-20)*(y-20))/(20*20) <= 1;
+    const foot = y>=38 && y<=42 && Math.abs(dx)<=10;
+    let col = null;
+    if(broth <= 1) col = ((x*7+y*3+frame)%23===0) ? "#fff1c9" : (y<19 ? "#ffcb5c" : "#f2b33d");
+    else if(rim <= 1) col = "#fff1c9";
+    else if(body){ col = dx < -18 ? "#ff7a61" : (dx > 18 ? "#b83a27" : "#e8553e"); if(y===28 || y===29) col = "#fff1c9"; }
+    else if(foot) col = "#b83a27";
+    if(col){ bg.fillStyle = col; bg.fillRect(x,y,1,1); }
+  }
+  // dots on the stripe
+  bg.fillStyle = "#e8553e"; for(let x=10;x<56;x+=6) bg.fillRect(x,28,2,2);
+  frame++;
+  splashRAF = setTimeout(() => requestAnimationFrame(drawBowl), 90);
+}
+drawBowl();
+
+let started = false;
+function startApp(){
+  if(started) return; started = true;
+  jingle([523,659,784,1047]);
+  clearTimeout(splashRAF);
+  runLoading();
+}
+$("#startBtn").onclick = startApp;
+$("#splash").addEventListener("pointerdown", e => { if(e.target.id !== "startBtn") startApp(); });
+// auto-advance if nobody taps
+setTimeout(startApp, 3800);
+
+/* ---------- Loading ---------- */
+const TIPS = ["Stirring the alphabet...","Words hide across, down and diagonal.","Drag across letters, or tap the first and last.","Stuck? Hints show the first letter.","Adding a pinch of vowels...","HARD mode hides words backwards!"];
+function runLoading(){
+  show("loading");
+  const bar = $("#bar"); bar.innerHTML = "<i></i>".repeat(12);
+  const blocks = [...bar.children], rain = $("#rain");
+  let p = 0, t = 0;
+  const tip = $("#tip"); tip.textContent = TIPS[0];
+  const iv = setInterval(() => {
+    p = Math.min(100, p + 3 + Math.random()*6);
+    blocks.forEach((b,i)=> b.classList.toggle("on", i < Math.round(p/100*12)));
+    $("#pct").textContent = Math.floor(p) + "%";
+    if(++t % 9 === 0) tip.textContent = TIPS[(t/9) % TIPS.length];
+    if(t % 2 === 0){
+      const d = document.createElement("span"); d.className = "drop";
+      d.textContent = String.fromCharCode(65 + Math.floor(Math.random()*26));
+      d.style.left = Math.random()*92 + "%"; d.style.animationDuration = (1.4 + Math.random()) + "s";
+      rain.appendChild(d); setTimeout(()=>d.remove(), 2600);
+    }
+    if(t % 3 === 0) beep(200 + p*6, .03, "square", .025);
+    if(p >= 100){ clearInterval(iv); setTimeout(()=>{ rain.innerHTML = ""; jingle([784,1047]); enterMenu(); }, 400); }
+  }, 90);
+}
+
+/* ---------- Category picker ---------- */
+function renderDiff(){
+  const box = $("#diff"); box.innerHTML = "";
+  Object.entries(DIFFS).forEach(([k,d]) => {
+    const b = document.createElement("button");
+    b.className = "dbtn"; b.style.setProperty("--dc", d.dc);
+    b.setAttribute("aria-pressed", k === diff);
+    b.innerHTML = `${d.name}<span class="pep">${"<i></i>".repeat(d.pep)}</span>`;
+    b.onclick = () => { if(k === diff) return; diff = k; store.set("soup-diff", k); beep(k==="easy"?520:k==="medium"?660:880); renderCats(); };
+    box.appendChild(b);
+  });
+  $("#dinfo").textContent = DIFFS[diff].info;
+}
+let openGroup = null; // null = main categories, otherwise the open group's id
+function renderCats(){
+  renderDiff();
+  const wrap = $("#catgrid"); wrap.innerHTML = "";
+  const done = store.get("soup-done") || {};
+  const grp = GROUPS.find(g => g.id === openGroup);
+  $("#pickBack").hidden = !grp;
+  $("#pickTitle").textContent = grp ? grp.name : "PICK A FLAVOR";
+  $("#pickTitle").style.color = grp ? grp.c : "";
+  paintCoins();
+  const card = (c, icon, name, meta, badge, go, locked) => {
+    const b = document.createElement("button");
+    b.className = "cat" + (locked ? " locked" : ""); b.style.setProperty("--c", c);
+    b.innerHTML = `${badge ? `<span class="star">${badge}</span>` : ""}<canvas class="pix"></canvas><span class="cname">${name}</span><span class="cmeta">${meta}</span>`;
+    drawIcon(b.querySelector("canvas"), icon, c);
+    b.onclick = go; wrap.appendChild(b);
+  };
+  if(!grp){
+    GROUPS.forEach(g => {
+      const subs = CATS.filter(c => c.group === g), got = subs.filter(c => done[bestKey(c.id,diff)]).length;
+      card(g.c, ICONS[g.icon], g.name, `${subs.length} flavors`, got ? `${got}/${subs.length}` : "",
+        () => { beep(880); openGroup = g.id; renderCats(); wrap.scrollTop = 0; });
+    });
+  } else {
+    CATS.filter(c => c.group === grp).forEach(cat => {
+      const b = done[bestKey(cat.id,diff)];
+      if(!isOpen(cat)) card(cat.c, cat.icon, cat.name, "LOCKED", `<i class="coin"></i>${cat.price}`, () => { beep(520); unlockFlow(cat); }, true);
+      else card(cat.c, cat.icon, cat.name, `${cat.words.length} words`, b ? "BEST " + fmt(b) : "", () => { beep(880); startGame(cat); });
+    });
+  }
+}
+$("#pickBack").onclick = () => { beep(400); openGroup = null; renderCats(); };
+
+/* ---------- Puzzle generation ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function build(words){
+  for(let attempt=0; attempt<80; attempt++){
+    const g = Array.from({length:SIZE},()=>Array(SIZE).fill(""));
+    const placed = [];
+    const list = shuffle(words.filter(w=>w.length<=SIZE).slice()).slice(0,PICK).sort((a,b)=>b.length-a.length);
+    let ok = true;
+    for(const w of list){
+      let put = false;
+      for(let tries=0; tries<300 && !put; tries++){
+        const [dr,dc] = DIRS[Math.floor(Math.random()*DIRS.length)];
+        const r0 = Math.floor(Math.random()*SIZE), c0 = Math.floor(Math.random()*SIZE);
+        const r1 = r0 + dr*(w.length-1), c1 = c0 + dc*(w.length-1);
+        if(r1<0||r1>=SIZE||c1<0||c1>=SIZE) continue;
+        let fits = true;
+        for(let i=0;i<w.length;i++){ const ch = g[r0+dr*i][c0+dc*i]; if(ch && ch!==w[i]){ fits=false; break; } }
+        if(!fits) continue;
+        const cells = [];
+        for(let i=0;i<w.length;i++){ g[r0+dr*i][c0+dc*i] = w[i]; cells.push([r0+dr*i, c0+dc*i]); }
+        placed.push({ word:w, cells, found:false });
+        put = true;
+      }
+      if(!put){ ok=false; break; }
+    }
+    if(!ok) continue;
+    const A = "ABCDEFGHIJKLMNOPRSTUVWY";
+    for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(!g[r][c]) g[r][c] = A[Math.floor(Math.random()*A.length)];
+    return { grid:g, words:placed.sort((a,b)=>a.word.localeCompare(b.word)) };
+  }
+}
+
+/* ---------- Game ---------- */
+let G = null, timerIV = null;
+const gridEl = $("#grid"), boxEl = $("#gridbox");
+const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+function startGame(cat){
+  const D = DIFFS[diff];
+  SIZE = D.size; PICK = D.pick; DIRS = D.dirs;
+  const p = build(cat.words);
+  G = { cat, diff, ...p, secs:0, anchor:null, sel:[], dragging:false, start:null, colorIdx:0, found:0, hints:0 };
+  $("#game").style.setProperty("--c", cat.c);
+  openGroup = cat.group.id;
+  $("#gtitle").textContent = cat.label + " · " + D.name;
+  $("#win").hidden = true; $("#offer").hidden = true; $("#practiceAd").hidden = true; adBusy = false;
+  gridEl.style.gridTemplateColumns = `repeat(${SIZE},1fr)`;
+  gridEl.innerHTML = "";
+  for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++){
+    const d = document.createElement("div"); d.className = "cell"; d.textContent = G.grid[r][c];
+    d.dataset.r = r; d.dataset.c = c; gridEl.appendChild(d);
+  }
+  renderWords();
+  clearInterval(timerIV); $("#timer").textContent = "0:00";
+  timerIV = setInterval(()=>{ if(G.paused) return; G.secs++; $("#timer").textContent = fmt(G.secs); }, 1000);
+  show("game");
+}
+const cellAt = (r,c) => gridEl.children[r*SIZE + c];
+
+function renderWords(){
+  const w = $("#words"); w.innerHTML = "";
+  G.words.forEach(x => {
+    const s = document.createElement("span"); s.className = "word" + (x.found ? " got" : "");
+    if(x.found) s.style.background = x.color;
+    s.textContent = x.word; w.appendChild(s);
+  });
+  $("#foundCt").textContent = `${G.found}/${G.words.length}`;
+}
+
+function cellFromPoint(x,y){
+  const rect = gridEl.getBoundingClientRect();
+  const c = Math.floor((x-rect.left)/rect.width*SIZE), r = Math.floor((y-rect.top)/rect.height*SIZE);
+  if(r<0||r>=SIZE||c<0||c>=SIZE) return null;
+  return [r,c];
+}
+function lineCells(a,b){
+  let dr = b[0]-a[0], dc = b[1]-a[1];
+  const len = Math.max(Math.abs(dr),Math.abs(dc));
+  if(len===0) return [a];
+  // snap to the nearest of 8 directions
+  const ang = Math.atan2(dr,dc), step = Math.round(ang/(Math.PI/4));
+  const sdr = Math.round(Math.sin(step*Math.PI/4)), sdc = Math.round(Math.cos(step*Math.PI/4));
+  const out = [];
+  for(let i=0;i<=len;i++){
+    const r = a[0]+sdr*i, c = a[1]+sdc*i;
+    if(r<0||r>=SIZE||c<0||c>=SIZE) break;
+    out.push([r,c]);
+  }
+  return out;
+}
+function paintSel(cells){
+  gridEl.querySelectorAll(".cell.sel").forEach(e=>e.classList.remove("sel"));
+  cells.forEach(([r,c])=>cellAt(r,c).classList.add("sel"));
+}
+function trySelect(cells){
+  paintSel([]);
+  if(cells.length < 2) return false;
+  const str = cells.map(([r,c])=>G.grid[r][c]).join("");
+  const key = cells.map(x=>x.join(",")).join("|");
+  const hit = G.words.find(w => !w.found && (w.word===str || w.word===[...str].reverse().join("")) &&
+     (w.cells.map(x=>x.join(",")).join("|")===key || [...w.cells].reverse().map(x=>x.join(",")).join("|")===key))
+     || G.words.find(w => !w.found && (w.word===str || w.word===[...str].reverse().join("")));
+  if(!hit){ beep(140,.12,"square",.04); return false; }
+  hit.found = true; hit.color = PALETTE[G.colorIdx++ % PALETTE.length]; G.found++;
+  cells.forEach(([r,c])=>{ const e = cellAt(r,c); e.classList.add("found"); e.style.background = hit.color; });
+  renderWords(); jingle([660,880,1175]);
+  toast(["YUM!","TASTY!","SLURP!","NICE!","DELISH!"][Math.floor(Math.random()*5)]);
+  if(G.found === G.words.length) setTimeout(win, 650);
+  return true;
+}
+function toast(txt){
+  const t = document.createElement("div"); t.className = "toast go"; t.textContent = txt;
+  (document.querySelector(".screen:not([hidden])") || $("#game")).appendChild(t); setTimeout(()=>t.remove(), 950);
+}
+function clearAnchor(){ if(G.anchor){ cellAt(...G.anchor).classList.remove("anchor"); G.anchor = null; } }
+
+boxEl.addEventListener("pointerdown", e => {
+  const p = cellFromPoint(e.clientX, e.clientY); if(!p || !G) return;
+  e.preventDefault(); boxEl.setPointerCapture(e.pointerId);
+  G.dragging = true; G.start = p; G.moved = false; G.sel = [p]; paintSel(G.sel); beep(520,.03);
+});
+boxEl.addEventListener("pointermove", e => {
+  if(!G || !G.dragging) return;
+  const p = cellFromPoint(e.clientX, e.clientY); if(!p) return;
+  if(p[0]!==G.start[0] || p[1]!==G.start[1]) G.moved = true;
+  const cells = lineCells(G.start, p);
+  if(cells.length !== G.sel.length){ beep(520 + cells.length*40,.02); }
+  G.sel = cells; paintSel(cells);
+});
+function endDrag(){
+  if(!G || !G.dragging) return; G.dragging = false;
+  if(G.moved){ clearAnchor(); trySelect(G.sel); return; }
+  // tap mode: first tap sets an anchor, second tap selects the line
+  const p = G.start;
+  if(G.anchor && (G.anchor[0]!==p[0] || G.anchor[1]!==p[1])){
+    const cells = lineCells(G.anchor, p); clearAnchor(); trySelect(cells);
+  } else if(G.anchor){ clearAnchor(); paintSel([]); }
+  else { paintSel([]); G.anchor = p; cellAt(...p).classList.add("anchor"); }
+}
+boxEl.addEventListener("pointerup", endDrag);
+boxEl.addEventListener("pointercancel", () => { if(G){ G.dragging=false; paintSel([]); } });
+
+/* ---------- Hints: unlocked by a rewarded video ad ---------- */
+// penalty = seconds added when no video is available and the player takes the hint anyway
+function giveHint(penalty){
+  if(!G) return;
+  const left = G.words.filter(w=>!w.found); if(!left.length) return;
+  const w = left[Math.floor(Math.random()*left.length)], [r,c] = w.cells[0];
+  const e = cellAt(r,c); e.classList.remove("hint"); void e.offsetWidth; e.classList.add("hint");
+  G.hints++; beep(330,.1,"triangle",.06);
+  if(penalty){ G.secs += penalty; $("#timer").textContent = fmt(G.secs); toast("+" + penalty + " SEC"); }
+  else toast("HINT!");
+}
+// Google H5 Games Ads (only loaded when an AdSense ID is filled in)
+window.adsbygoogle = window.adsbygoogle || [];
+const adBreak = o => window.adsbygoogle.push(o), adConfig = adBreak;
+const realAds = /^ca-pub-\d{10,20}$/.test(ADSENSE_ID);
+if(realAds){
+  const sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous";
+  sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_ID;
+  if(ADS_TEST_MODE) sc.setAttribute("data-adbreak-test", "on");
+  document.head.appendChild(sc);
+  adConfig({ preloadAdBreaks:"on", sound: soundOn ? "on" : "off" });
+}
+let offerAction = null, adBusy = false;
+const pause = on => { if(G) G.paused = on; };
+// popup: title, message, yes label (null = only a close button), action for yes
+function offer(title, msg, yesLabel, onYes){
+  $("#offerTitle").textContent = title; $("#offerMsg").textContent = msg;
+  $("#offerYes").hidden = !yesLabel; $("#offerYes").textContent = yesLabel || "";
+  $("#offerNo").textContent = yesLabel ? "NO THANKS" : "OK";
+  offerAction = onYes; $("#offer").hidden = false; pause(true);
+}
+function closeOffer(){ $("#offer").hidden = true; offerAction = null; pause(false); }
+$("#offerNo").onclick = () => { beep(300); closeOffer(); };
+$("#offerYes").onclick = () => { const f = offerAction; closeOffer(); if(f) f(); };
+const noVideoMsg = () => offer("NO VIDEO", "No video is available right now. Try again in a little while.", null);
+/* Rewarded video: asks first (unless already asked), plays the ad, calls onReward only if watched to the end.
+   onNone runs when Google has no video to show. */
+function rewarded(name, title, msg, yesLabel, onReward, onNone, asked){
+  if(adBusy) return;
+  if(!realAds){ asked ? practiceAd(onReward) : offer(title, msg, yesLabel, () => practiceAd(onReward)); return; }
+  adBusy = true; let offered = false;
+  adBreak({
+    type:"reward", name,
+    beforeAd(){ pause(true); },
+    afterAd(){ pause(false); },
+    beforeReward(showAdFn){ offered = true; adBusy = false; asked ? showAdFn() : offer(title, msg, yesLabel, () => showAdFn()); },
+    adDismissed(){ pause(false); toast("NO REWARD"); },
+    adViewed(){ pause(false); onReward(); },
+    adBreakDone(){ adBusy = false; if(!offered) (onNone || noVideoMsg)(); }
+  });
+}
+$("#hintBtn").onclick = () => {
+  if(!G || adBusy || !G.words.some(w=>!w.found)) return;
+  beep(520);
+  rewarded("hint", "FREE HINT?", "Watch a short video and we'll light up the first letter of a word.", "WATCH", () => giveHint(0), () => {
+    const pen = DIFFS[G.diff].hint;
+    offer("NO VIDEO", `No video available right now. Take the hint anyway for +${pen} seconds?`, `+${pen} SEC`, () => giveHint(pen));
+  });
+};
+// pretend ad used until an AdSense ID is filled in
+function practiceAd(onReward){
+  pause(true); adBusy = true;
+  const box = $("#practiceAd"), prog = $("#adProg"), LEN = 5;
+  let t = 0; prog.style.width = "0"; $("#adCount").textContent = "Reward in " + LEN; box.hidden = false;
+  const done = viewed => { clearInterval(iv); box.hidden = true; adBusy = false; pause(false); viewed ? onReward() : toast("NO REWARD"); };
+  const iv = setInterval(() => {
+    t++; prog.style.width = (t/LEN*100) + "%";
+    $("#adCount").textContent = t < LEN ? "Reward in " + (LEN - t) : "Reward earned";
+    if(t >= LEN){ clearInterval(iv); $("#adClose").textContent = "Close \u2713"; }
+  }, 1000);
+  $("#adClose").textContent = "Close";
+  $("#adClose").onclick = () => done(t >= LEN);
+}
+
+/* ---------- Wallet: coins + unlocked flavors (this device, or Supabase when signed in) ---------- */
+const getCoins = () => online() ? ME.coins : (store.get("soup-coins") ?? START_COINS);
+function setCoins(n){ if(online()) ME.coins = n; else store.set("soup-coins", n); paintCoins(true); }
+const unlockedList = () => online() ? ME.unlocked : (store.get("soup-unlocked") || []);
+const isOpen = cat => !cat.price || unlockedList().includes(cat.id);
+function paintCoins(bump){
+  document.querySelectorAll(".coinval").forEach(e => e.textContent = getCoins());
+  const pill = $("#coinBtn");
+  if(bump){ pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
+}
+async function adCoins(reason, amount){
+  if(online()){
+    const { data, error } = await sb.rpc("claim_ad_reward", { p_reason: reason });
+    if(error){ offer("OOPS", niceErr(error), null); return false; }
+    setCoins(data);
+  } else setCoins(getCoins() + amount);
+  toast("+" + amount + " COINS"); jingle([880,1175,1568]);
+  return true;
+}
+function coinAd(asked){
+  rewarded("coins", "MORE COINS", `You have ${getCoins()} coins. Watch a short video for +${AD_COINS} coins.`, `WATCH +${AD_COINS}`,
+    () => adCoins("bonus", AD_COINS).then(() => { if(!$("#cats").hidden) renderCats(); }), null, asked);
+}
+$("#coinBtn").onclick = () => { beep(660); coinAd(false); };
+function unlockFlow(cat){
+  const have = getCoins();
+  if(have >= cat.price) offer("UNLOCK?", `${cat.name} costs ${cat.price} coins. You have ${have}.`, `UNLOCK`, () => buy(cat));
+  else offer("NEED COINS", `${cat.name} costs ${cat.price} coins. You have ${have}. Win games or watch a video to get more.`, `WATCH +${AD_COINS}`, () => coinAd(true));
+}
+async function buy(cat){
+  if(online()){
+    const { data, error } = await sb.rpc("unlock_flavor", { p_flavor: cat.id });
+    if(error){ offer("OOPS", niceErr(error), null); return; }
+    ME.unlocked = [...ME.unlocked, cat.id]; setCoins(data);
+  } else {
+    if(getCoins() < cat.price) return;
+    store.set("soup-unlocked", [...unlockedList(), cat.id]); setCoins(getCoins() - cat.price);
+  }
+  jingle([523,784,1047]); toast("UNLOCKED!"); renderCats();
+}
+$("#winDouble").onclick = () => {
+  if(!G || G.doubled) return;
+  rewarded("double", "DOUBLE COINS?", `Watch a short video to get +${G.earned} more coins.`, "WATCH", async () => {
+    if(await adCoins("double", G.earned)){ G.doubled = true; $("#winDouble").hidden = true; $("#winCoins").textContent = `+${G.earned*2} COINS`; }
+  });
+};
+$("#newBtn").onclick = () => { beep(700); diff = G.diff; startGame(G.cat); };
+$("#backBtn").onclick = () => { clearInterval(timerIV); beep(400); renderCats(); show("cats"); };
+
+function win(){
+  clearInterval(timerIV);
+  const done = store.get("soup-done") || {};
+  const key = bestKey(G.cat.id, G.diff), best = done[key];
+  const isBest = !best || G.secs < best;
+  if(isBest){ done[key] = G.secs; store.set("soup-done", done); }
+  const rec = { c:G.cat.id, g:G.cat.group.id, d:G.diff, t:G.secs, w:G.words.length, h:G.hints, at:Date.now(), best:isBest };
+  const hist = store.get("soup-history") || [];
+  hist.unshift(rec);
+  store.set("soup-history", hist.slice(0, 300));
+  const who = ME ? ME.nickname : store.get("soup-name");
+  $("#winMsg").textContent = (who ? `Well done, ${who}! ` : "") + `All ${G.words.length} ${G.cat.label.toLowerCase()} words found on ${DIFFS[G.diff].name.toLowerCase()}.`;
+  $("#winTime").textContent = `TIME ${fmt(G.secs)}` + (isBest ? "  NEW BEST" : `  BEST ${fmt(best)}`);
+  $("#winRank").textContent = online() ? "SAVING..." : "";
+  G.earned = coinsFor(G.diff, G.hints); G.doubled = false;
+  setCoins(getCoins() + G.earned); // when online the server adds them too, then we re-read the real balance
+  $("#winCoins").textContent = `+${G.earned} COINS`; $("#winDouble").hidden = false;
+  $("#win").hidden = false;
+  jingle([523,659,784,1047,784,1047]);
+  for(let i=0;i<40;i++){
+    const c = document.createElement("i"); c.className = "confetti";
+    c.style.left = Math.random()*100 + "%"; c.style.background = PALETTE[i%PALETTE.length];
+    c.style.animationDelay = Math.random()*.6 + "s"; c.style.animationDuration = (1.6+Math.random()) + "s";
+    $("#win").appendChild(c); setTimeout(()=>c.remove(), 3200);
+  }
+  if(online()) saveOnline(rec);
+}
+
+/* =====================================================================
+   ONLINE (Supabase): guest or email players, shared history of everyone.
+   Without settings at the top, all of this stays switched off.
+   ===================================================================== */
+const esc = v => String(v ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const cleanName = v => String(v || "").toUpperCase().replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ").trim().slice(0,12);
+let sb = null;
+try { if(SUPABASE_URL && SUPABASE_KEY && window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+catch(e){ console.warn("Supabase settings look wrong:", e); }
+let ME = null;            // signed-in player: { id, nickname, guest, email }
+let offlineChosen = false; // player tapped PLAY OFFLINE
+let loggingIn = false;
+const online = () => !!(sb && ME);
+const toRow = r => ({ player_id:ME.id, group_id:r.g, category:r.c, difficulty:r.d, seconds:r.t, words:r.w, hints:r.h, played_at:new Date(r.at).toISOString() });
+
+async function loadMe(user){
+  let { data, error } = await sb.from("players").select("id,nickname,is_guest,coins,unlocked").eq("id", user.id).maybeSingle();
+  if(error) throw error;
+  if(!data){
+    const nickname = cleanName(store.get("soup-pending-name") || store.get("soup-name")) || "PLAYER";
+    const r = await sb.from("players").insert({ id:user.id, nickname, is_guest:!!user.is_anonymous }).select("id,nickname,is_guest,coins,unlocked").single();
+    if(r.error) throw r.error;
+    data = r.data;
+  }
+  store.set("soup-pending-name", null);
+  ME = { id:data.id, nickname:data.nickname, guest:data.is_guest, email:user.email || "", coins:data.coins ?? 0, unlocked:data.unlocked || [] };
+  loadPrices();
+  store.set("soup-name", ME.nickname);
+  flushPending();
+  syncMyBests();
+}
+// prices live in Supabase so you can change them without touching the game
+async function loadPrices(){
+  const { data, error } = await sb.from("shop_items").select("id,price");
+  if(error || !data) return;
+  data.forEach(r => { const c = catById(r.id); if(c) c.price = r.price; });
+  if(!$("#cats").hidden) renderCats();
+}
+// re-read the real coin balance from the server
+async function refreshCoins(){
+  if(!online()) return;
+  const { data, error } = await sb.from("players").select("coins,unlocked").eq("id", ME.id).maybeSingle();
+  if(!error && data){ ME.coins = data.coins; ME.unlocked = data.unlocked || []; paintCoins(); }
+}
+// games that could not be uploaded (no internet) wait here and retry later
+async function flushPending(){
+  const q = store.get("soup-pending") || []; if(!q.length || !online()) return;
+  const mine = q.filter(r => r.player_id === ME.id), others = q.filter(r => r.player_id !== ME.id);
+  if(!mine.length) return;
+  const { error } = await sb.from("games").insert(mine);
+  store.set("soup-pending", error ? q : others);
+  if(!error) refreshCoins();
+}
+// pull this player's best times so menu badges match on every device
+async function syncMyBests(){
+  const { data, error } = await sb.from("games").select("category,difficulty,seconds").eq("player_id", ME.id).limit(2000);
+  if(error || !data) return;
+  const done = store.get("soup-done") || {};
+  data.forEach(g => { const k = bestKey(g.category, g.difficulty); if(!done[k] || g.seconds < done[k]) done[k] = g.seconds; });
+  store.set("soup-done", done);
+  if(!$("#cats").hidden) renderCats();
+}
+async function saveOnline(rec){
+  const row = toRow(rec);
+  const { error } = await sb.from("games").insert(row);
+  if(error){
+    const q = store.get("soup-pending") || []; q.push(row); store.set("soup-pending", q);
+    $("#winRank").textContent = "SAVED ON THIS DEVICE. WILL UPLOAD LATER.";
+    return;
+  }
+  refreshCoins();
+  try{
+    const base = () => sb.from("games").select("id", { count:"exact", head:true }).eq("category", rec.c).eq("difficulty", rec.d);
+    const [all, faster] = await Promise.all([ base(), base().lt("seconds", rec.t) ]);
+    if(all.error || faster.error) throw all.error || faster.error;
+    $("#winRank").textContent = `RANK #${(faster.count||0)+1} OF ${all.count||1} PLAYED`;
+  }catch(e){ $("#winRank").textContent = "SAVED TO THE LEADERBOARD"; }
+}
+
+async function enterMenu(){
+  if(sb && !ME && !offlineChosen){
+    try{
+      const { data } = await sb.auth.getSession();
+      if(data && data.session) await loadMe(data.session.user);
+    }catch(e){ console.warn(e); }
+    if(!ME){ showLogin(); return; }
+  }
+  renderCats(); show("cats");
+}
+
+/* ---------- Login screen ---------- */
+function lmsg(t, err){ const m = $("#lmsg"); m.textContent = t || ""; m.classList.toggle("err", !!err); }
+function busy(on){ ["#guestBtn","#emailBtn"].forEach(s => $(s).disabled = on); }
+function showLogin(){
+  $("#lname").value = store.get("soup-name") || "";
+  lmsg(""); busy(false); show("login");
+}
+const niceErr = e => {
+  const m = (e && (e.message || e.error_description)) || String(e);
+  if(/anonymous/i.test(m)) return "Guest play is switched off in Supabase (see the setup guide).";
+  if(/rate limit/i.test(m)) return "Too many emails just now. Wait a minute and try again.";
+  if(/fetch|network/i.test(m)) return "Can't reach the server. Check your internet.";
+  return m;
+};
+$("#lname").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,12); });
+$("#guestBtn").onclick = async () => {
+  const nick = cleanName($("#lname").value);
+  if(!nick){ lmsg("Type a nickname first.", true); $("#lname").focus(); return; }
+  busy(true); lmsg("Setting the table..."); loggingIn = true;
+  try{
+    store.set("soup-pending-name", nick);
+    const { data, error } = await sb.auth.signInAnonymously();
+    if(error) throw error;
+    await loadMe(data.user);
+    jingle([784,1047]); renderCats(); show("cats");
+  }catch(e){ lmsg(niceErr(e), true); }
+  finally { loggingIn = false; busy(false); }
+};
+$("#emailBtn").onclick = async () => {
+  const nick = cleanName($("#lname").value), email = $("#lemail").value.trim();
+  if(!nick){ lmsg("Type a nickname first.", true); $("#lname").focus(); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ lmsg("That email doesn't look right.", true); $("#lemail").focus(); return; }
+  busy(true); lmsg("Sending...");
+  try{
+    store.set("soup-pending-name", nick);
+    const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
+    if(error) throw error;
+    lmsg("Check your inbox! Open the link on this device to start playing.");
+    beep(880);
+  }catch(e){ lmsg(niceErr(e), true); }
+  finally { busy(false); }
+};
+$("#offlineBtn").onclick = () => { offlineChosen = true; beep(400); renderCats(); show("cats"); };
+// the magic link can finish signing in while the login screen is open
+if(sb) sb.auth.onAuthStateChange((ev, session) => {
+  if(ev !== "SIGNED_IN" || !session || ME || loggingIn || $("#login").hidden) return;
+  setTimeout(() => loadMe(session.user).then(() => { renderCats(); show("cats"); }).catch(e => lmsg(niceErr(e), true)), 0);
+});
+
+/* ---------- Stats screen ---------- */
+function when(ts){
+  const d = new Date(ts), now = new Date();
+  const hm = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  if(d.toDateString() === now.toDateString()) return "Today " + hm;
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString() === y.toDateString()) return "Yesterday " + hm;
+  return d.toLocaleDateString([], {day:"numeric", month:"short"}) + " " + hm;
+}
+const catOf = id => catById(id) || { label:String(id).toUpperCase(), name:String(id).toUpperCase(), c:"#8fa3bd" };
+const dname = d => DIFFS[d] ? DIFFS[d].name : String(d).toUpperCase();
+function gameRow(g, who){
+  const c = catOf(g.c);
+  const r = document.createElement("div"); r.className = "hrow"; r.style.setProperty("--c", c.c);
+  r.innerHTML = `<div class="hc"><b>${who ? esc(who) + " · " : ""}${esc(c.label)} · ${esc(dname(g.d))}</b><span>${when(g.at)} · ${g.w} words${g.h ? ` · ${g.h} hint${g.h>1?"s":""}` : ""}</span></div><div class="ht">${fmt(g.t)}${g.best ? `<i>${g.best === true ? "NEW BEST" : esc(g.best)}</i>` : ""}</div>`;
+  return r;
+}
+let tab = "me", histToken = 0;
+function paintAcct(){
+  const a = $("#acct");
+  a.hidden = !sb;
+  if(!sb) return;
+  if(ME) a.innerHTML = `<span>Playing as <b>${esc(ME.nickname)}</b> · ${ME.guest ? "guest" : esc(ME.email || "email")}</span><button class="iconbtn" id="outBtn">SIGN OUT</button>`;
+  else a.innerHTML = `<span>Playing offline</span><button class="iconbtn" id="inBtn">SIGN IN</button>`;
+  const out = $("#outBtn"), inb = $("#inBtn");
+  if(out) out.onclick = async () => {
+    if(ME.guest && out.dataset.armed !== "1"){ out.dataset.armed = "1"; out.textContent = "SURE? GUEST LOST"; beep(220,.1); return; }
+    try{ await sb.auth.signOut(); }catch(e){}
+    ME = null; offlineChosen = false; beep(300); showLogin();
+  };
+  if(inb) inb.onclick = () => { offlineChosen = false; showLogin(); };
+  $("#tabs").hidden = !online();
+  if(!online()) tab = "me";
+  [...$("#tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tab));
+  $("#paneMe").hidden = tab !== "me"; $("#paneAll").hidden = tab !== "all";
+}
+async function myGames(){
+  if(online()){
+    const { data, error } = await sb.from("games").select("category,difficulty,seconds,words,hints,played_at")
+      .eq("player_id", ME.id).order("played_at", { ascending:false }).limit(500);
+    if(!error && data){
+      const best = {};
+      data.forEach(g => { const k = g.category + ":" + g.difficulty; if(!(k in best) || g.seconds < best[k]) best[k] = g.seconds; });
+      const marked = {};
+      return data.map(g => { const k = g.category + ":" + g.difficulty;
+        const isB = g.seconds === best[k] && !marked[k]; if(isB) marked[k] = true;
+        return { c:g.category, d:g.difficulty, t:g.seconds, w:g.words, h:g.hints, at:Date.parse(g.played_at), best: isB ? "BEST" : false }; });
+    }
+  }
+  return store.get("soup-history") || [];
+}
+async function renderHist(){
+  const token = ++histToken;
+  paintAcct();
+  $("#pname").value = ME ? ME.nickname : (store.get("soup-name") || "");
+  if(tab === "all") return renderEveryone(token);
+  const hist = await myGames(); if(token !== histToken) return;
+  const done = {};
+  hist.forEach(g => { const k = bestKey(g.c, g.d); if(!done[k] || g.t < done[k]) done[k] = g.t; });
+  const local = store.get("soup-done") || {};
+  if(!online()) Object.assign(done, local);
+  const words = hist.reduce((a,g)=>a+g.w,0), secs = hist.reduce((a,g)=>a+g.t,0);
+  $("#tiles").innerHTML = [[hist.length,"games"],[words,"words"],[fmt(secs),"played"]]
+    .map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
+  const ks = Object.keys(DIFFS);
+  $("#btable").innerHTML = `<tr><th>FLAVOR</th>${ks.map(k=>`<th>${DIFFS[k].name}</th>`).join("")}</tr>` +
+    GROUPS.map(g => `<tr class="grow"><td colspan="4">${g.name}</td></tr>` + CATS.filter(c => c.group === g).map(c =>
+      `<tr style="--c:${c.c}"><td>${c.name}</td>${ks.map(k => { const v = done[bestKey(c.id,k)];
+        return v ? `<td>${fmt(v)}</td>` : `<td class="none">-</td>`; }).join("")}</tr>`).join("")).join("");
+  const list = $("#hlist"); list.innerHTML = "";
+  if(!hist.length) list.innerHTML = `<p class="empty">No games yet. Finish a bowl and it will show up here.</p>`;
+  hist.slice(0, 40).forEach(g => list.appendChild(gameRow(g)));
+  const cb = $("#clearBtn"); cb.classList.remove("armed");
+  cb.textContent = online() ? "CLEAR MY HISTORY" : "CLEAR HISTORY";
+  cb.hidden = !hist.length && !Object.keys(local).length;
+}
+async function renderEveryone(token){
+  const top = $("#topTable"), fast = $("#fastTable"), list = $("#allList");
+  top.innerHTML = ""; fast.innerHTML = ""; list.innerHTML = `<p class="loading-note">Stirring everyone's bowls...</p>`;
+  const { data, error } = await sb.from("games")
+    .select("category,difficulty,seconds,words,hints,played_at,player_id,players(nickname)")
+    .order("played_at", { ascending:false }).limit(1000);
+  if(token !== histToken) return;
+  if(error){ list.innerHTML = `<p class="empty">Couldn't load: ${esc(error.message)}</p>`; return; }
+  const games = data.map(g => ({ c:g.category, d:g.difficulty, t:g.seconds, w:g.words, h:g.hints, at:Date.parse(g.played_at),
+    pid:g.player_id, who:(g.players && g.players.nickname) || "?" }));
+  // top players by games finished
+  const by = {};
+  games.forEach(g => { const p = by[g.pid] || (by[g.pid] = { who:g.who, n:0, w:0 }); p.n++; p.w += g.w; });
+  const tops = Object.values(by).sort((a,b) => b.n - a.n || b.w - a.w).slice(0, 10);
+  top.innerHTML = `<tr><th>PLAYER</th><th>GAMES</th><th>WORDS</th></tr>` + (tops.length ? tops.map((p,i) =>
+    `<tr style="--c:${i===0?"var(--broth)":"var(--noodle)"}"><td>${i+1}. ${esc(p.who)}</td><td>${p.n}</td><td>${p.w}</td></tr>`).join("")
+    : `<tr><td class="none" colspan="3">Nobody yet. Be the first!</td></tr>`);
+  // fastest per flavor on the difficulty picked in the menu
+  $("#fastLabel").textContent = `FASTEST BOWLS · ${DIFFS[diff].name}`;
+  const fastest = {};
+  games.filter(g => g.d === diff).forEach(g => { if(!fastest[g.c] || g.t < fastest[g.c].t) fastest[g.c] = g; });
+  const rows = CATS.filter(c => fastest[c.id]);
+  fast.innerHTML = `<tr><th>FLAVOR</th><th>TIME</th><th>PLAYER</th></tr>` + (rows.length ? rows.map(c =>
+    `<tr style="--c:${c.c}"><td>${esc(c.label)}</td><td>${fmt(fastest[c.id].t)}</td><td class="who">${esc(fastest[c.id].who)}</td></tr>`).join("")
+    : `<tr><td class="none" colspan="3">No ${DIFFS[diff].name.toLowerCase()} games yet.</td></tr>`);
+  list.innerHTML = "";
+  if(!games.length) list.innerHTML = `<p class="empty">No games yet.</p>`;
+  games.slice(0, 40).forEach(g => list.appendChild(gameRow(g, g.who)));
+}
+[...$("#tabs").children].forEach(b => b.onclick = () => { if(tab === b.dataset.t) return; tab = b.dataset.t; beep(660); renderHist(); });
+let nameTimer = null;
+$("#pname").addEventListener("input", e => {
+  const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,12);
+  e.target.value = v; store.set("soup-name", v.trim() || null);
+  if(!online() || !cleanName(v)) return;
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(async () => {
+    const nickname = cleanName(v);
+    const { error } = await sb.from("players").update({ nickname }).eq("id", ME.id);
+    if(!error){ ME.nickname = nickname; paintAcct(); }
+  }, 700);
+});
+$("#clearBtn").onclick = async e => {
+  const b = e.currentTarget;
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "TAP AGAIN TO CLEAR"; beep(220,.1); return; }
+  if(online()){ const { error } = await sb.from("games").delete().eq("player_id", ME.id); if(error){ b.textContent = "COULDN'T CLEAR"; return; } }
+  store.set("soup-history", []); store.set("soup-done", {}); beep(140,.2); renderHist();
+};
+$("#histBtn").onclick = () => { beep(660); tab = "me"; renderHist(); show("hist"); };
+$("#histBack").onclick = () => { beep(400); renderCats(); show("cats"); };
+
+$("#winAgain").onclick = () => { diff = G.diff; startGame(G.cat); };
+$("#winCats").onclick = () => { renderCats(); show("cats"); };
+})();
+</script>
