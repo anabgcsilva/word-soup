@@ -282,6 +282,7 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
       <button class="btn" id="emailBtn">SEND MAGIC LINK</button>
       <p class="lmsg" id="lmsg" role="status"></p>
       <button class="linkbtn" id="offlineBtn">PLAY OFFLINE</button>
+      <a class="linkbtn" href="privacy.html">PRIVACY</a>
     </div>
   </section>
 
@@ -302,6 +303,8 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
       <div><p class="hlabel">BEST TIMES</p><table class="btable" id="btable"></table></div>
       <div><p class="hlabel">RECENT GAMES</p><div class="hlist" id="hlist"></div></div>
       <button class="btn danger" id="clearBtn">CLEAR HISTORY</button>
+      <button class="btn danger" id="delAcct" hidden>DELETE MY ACCOUNT</button>
+      <a class="linkbtn" href="privacy.html">PRIVACY</a>
     </div>
     <div class="hscroll" id="paneAll" hidden>
       <div><p class="hlabel">TOP PLAYERS</p><table class="btable" id="topTable"></table></div>
@@ -1072,6 +1075,7 @@ function paintAcct(){
   };
   if(inb) inb.onclick = () => { offlineChosen = false; showLogin(); };
   $("#tabs").hidden = !online();
+  const del = $("#delAcct"); del.hidden = !online(); del.classList.remove("armed"); del.textContent = "DELETE MY ACCOUNT";
   if(!online()) tab = "me";
   [...$("#tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tab));
   $("#paneMe").hidden = tab !== "me"; $("#paneAll").hidden = tab !== "all";
@@ -1163,6 +1167,19 @@ $("#clearBtn").onclick = async e => {
   if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "TAP AGAIN TO CLEAR"; beep(220,.1); return; }
   if(online()){ const { error } = await sb.from("games").delete().eq("player_id", ME.id); if(error){ b.textContent = "COULDN'T CLEAR"; return; } }
   store.set("soup-history", []); store.set("soup-done", {}); beep(140,.2); renderHist();
+};
+// stores require that players can delete their account from inside the app
+$("#delAcct").onclick = async e => {
+  const b = e.currentTarget;
+  if(!online()) return;
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "TAP AGAIN: DELETE FOREVER"; beep(220,.1); return; }
+  b.disabled = true; b.textContent = "DELETING...";
+  const { error } = await sb.rpc("delete_my_account");
+  b.disabled = false;
+  if(error){ b.textContent = "COULDN'T DELETE"; offer("OOPS", niceErr(error), null); return; }
+  try{ await sb.auth.signOut(); }catch(err){}
+  ["soup-history","soup-done","soup-name","soup-pending","soup-pending-name","soup-coins","soup-unlocked"].forEach(k => store.set(k, null));
+  ME = null; offlineChosen = false; beep(140,.2); showLogin(); lmsg("Your account and games were deleted.");
 };
 $("#histBtn").onclick = () => { beep(660); tab = "me"; renderHist(); show("hist"); };
 $("#histBack").onclick = () => { beep(400); renderCats(); show("cats"); };
