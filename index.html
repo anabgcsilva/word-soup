@@ -470,7 +470,7 @@ en:{
   tips:["Stirring the alphabet...","Words hide across, down and diagonal.","Drag across letters, or tap the first and last.","Stuck? Hints show the first letter.","Adding a pinch of vowels...","HARD mode hides words backwards, plus fake leftovers!"],
   easy:"EASY", medium:"MEDIUM", hard:"HARD",
   info_easy:"8x8 bowl · 6 words · across & down", info_medium:"11x11 bowl · 8 words · + diagonals", info_hard:"15x15 bowl · 15 words · backwards + decoys!",
-  general:"GENERAL", n_flavors:"{n} flavors", n_words:"{n} words", locked:"LOCKED", best:"BEST {t}",
+  general:"GENERAL", n_flavors:"{n} flavors", n_words:"{n} words", locked:"LOCKED", best:"BEST {t}", paused:"PAUSED {n}/{t}", resumed:"BOWL RESUMED",
   yums:["YUM!","TASTY!","SLURP!","NICE!","DELISH!"], sec:"+{n} SEC", hint:"HINT!",
   freehint:"FREE HINT?", freehint_msg:"Watch a short video and we'll light up the first letter of a word.",
   novideo:"NO VIDEO", novideo_msg:"No video is available right now. Try again in a little while.", novideo_hint:"No video available right now. Take the hint anyway for +{n} seconds?",
@@ -508,7 +508,7 @@ pt:{
   tips:["A mexer o alfabeto...","As palavras escondem-se na horizontal, vertical e diagonal.","Arrasta pelas letras, ou toca na primeira e na última.","Encravado? As dicas mostram a primeira letra.","A juntar uma pitada de vogais...","No DIFÍCIL há palavras ao contrário e restos falsos!"],
   easy:"FÁCIL", medium:"MÉDIO", hard:"DIFÍCIL",
   info_easy:"tigela 8x8 · 6 palavras · horizontal e vertical", info_medium:"tigela 11x11 · 8 palavras · + diagonais", info_hard:"15x15 · 15 palavras · ao contrário + iscos!",
-  general:"GERAL", n_flavors:"{n} sabores", n_words:"{n} palavras", locked:"BLOQUEADO", best:"RECORDE {t}",
+  general:"GERAL", n_flavors:"{n} sabores", n_words:"{n} palavras", locked:"BLOQUEADO", best:"RECORDE {t}", paused:"EM PAUSA {n}/{t}", resumed:"JOGO RETOMADO",
   yums:["QUE BOM!","DELÍCIA!","SLURP!","BOA!","HUMM!"], sec:"+{n} SEG", hint:"DICA!",
   freehint:"DICA GRÁTIS?", freehint_msg:"Vê um vídeo curto e acendemos a primeira letra de uma palavra.",
   novideo:"SEM VÍDEO", novideo_msg:"Não há vídeos de momento. Tenta daqui a pouco.", novideo_hint:"Não há vídeos de momento. Queres a dica na mesma por +{n} segundos?",
@@ -546,7 +546,7 @@ es:{
   tips:["Removiendo el alfabeto...","Las palabras se esconden en horizontal, vertical y diagonal.","Arrastra por las letras, o toca la primera y la última.","¿Atascado? Las pistas muestran la primera letra.","Añadiendo una pizca de vocales...","¡En DIFÍCIL hay palabras al revés y restos falsos!"],
   easy:"FÁCIL", medium:"MEDIO", hard:"DIFÍCIL",
   info_easy:"tazón 8x8 · 6 palabras · horizontal y vertical", info_medium:"tazón 11x11 · 8 palabras · + diagonales", info_hard:"15x15 · 15 palabras · ¡al revés + señuelos!",
-  general:"GENERAL", n_flavors:"{n} sabores", n_words:"{n} palabras", locked:"BLOQUEADO", best:"RÉCORD {t}",
+  general:"GENERAL", n_flavors:"{n} sabores", n_words:"{n} palabras", locked:"BLOQUEADO", best:"RÉCORD {t}", paused:"EN PAUSA {n}/{t}", resumed:"PARTIDA RETOMADA",
   yums:["¡RICO!","¡SABROSO!","¡SLURP!","¡BIEN!","¡DELICIA!"], sec:"+{n} SEG", hint:"¡PISTA!",
   freehint:"¿PISTA GRATIS?", freehint_msg:"Mira un vídeo corto y te iluminamos la primera letra de una palabra.",
   novideo:"SIN VÍDEO", novideo_msg:"No hay vídeos ahora mismo. Inténtalo dentro de un rato.", novideo_hint:"No hay vídeos ahora mismo. ¿Quieres la pista igualmente por +{n} segundos?",
@@ -887,7 +887,8 @@ function renderCats(){
     CATS.filter(c => c.group === grp).forEach(cat => {
       const b = done[bestKey(cat.id,diff)];
       if(!isOpen(cat)) card(cat.c, cat.icon, cat.name, T("locked"), `<i class="coin"></i>${cat.price}`, () => { beep(520); unlockFlow(cat); }, true);
-      else card(cat.c, cat.icon, cat.name, T("n_words", { n:bowlWords(cat, diff) }), b ? T("best", { t:fmt(b) }) : "", () => { beep(880); startGame(cat); });
+      else { const sv = savedGame(cat.id, diff);
+        card(cat.c, cat.icon, cat.name, T("n_words", { n:bowlWords(cat, diff) }), sv ? T("paused", { n:sv.found, t:sv.words.length }) : b ? T("best", { t:fmt(b) }) : "", () => { beep(880); startGame(cat); }); }
     });
   }
 }
@@ -957,11 +958,29 @@ let G = null, timerIV = null;
 const gridEl = $("#grid"), boxEl = $("#gridbox");
 const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 
-function startGame(cat){
+/* ---------- Unfinished bowls are saved, and tapping the flavor again picks up where you left ---------- */
+const saveKey = (catId, d) => catId + ":" + d + ":" + lang;
+const savedGame = (catId, d) => (store.get("soup-saved") || {})[saveKey(catId, d)] || null;
+function saveGame(){
+  if(!G || G.found >= G.words.length || (!G.found && G.secs < 3)) return;
+  const all = store.get("soup-saved") || {};
+  all[saveKey(G.cat.id, G.diff)] = { grid:G.grid, words:G.words, secs:G.secs, hints:G.hints, colorIdx:G.colorIdx, found:G.found, at:Date.now() };
+  store.set("soup-saved", all);
+}
+function dropSave(catId, d){ const all = store.get("soup-saved") || {}; delete all[saveKey(catId, d)]; store.set("soup-saved", all); }
+const leaveGame = () => { if(G && !$("#game").hidden && $("#win").hidden) saveGame(); };
+document.addEventListener("visibilitychange", () => { if(document.hidden) leaveGame(); });
+window.addEventListener("pagehide", leaveGame);
+
+function startGame(cat, fresh){
   const D = DIFFS[diff];
   SIZE = D.size; PICK = D.pick; DIRS = D.dirs;
-  const p = build(cat.words, cat.id + ":" + diff + ":" + lang);
-  G = { cat, diff, ...p, secs:0, anchor:null, sel:[], dragging:false, start:null, colorIdx:0, found:0, hints:0 };
+  const sv = fresh ? null : savedGame(cat.id, diff);
+  if(fresh) dropSave(cat.id, diff);
+  const p = sv && sv.grid.length === SIZE ? { grid:sv.grid, words:sv.words } : build(cat.words, cat.id + ":" + diff + ":" + lang);
+  const back = p.grid === (sv && sv.grid);
+  G = { cat, diff, ...p, secs:back ? sv.secs : 0, anchor:null, sel:[], dragging:false, start:null,
+        colorIdx:back ? sv.colorIdx : 0, found:back ? sv.found : 0, hints:back ? sv.hints : 0 };
   $("#game").style.setProperty("--c", cat.c);
   openGroup = cat.group.id;
   $("#gtitle").textContent = cat.label + " · " + D.name;
@@ -972,8 +991,12 @@ function startGame(cat){
     const d = document.createElement("div"); d.className = "cell"; d.textContent = G.grid[r][c];
     d.dataset.r = r; d.dataset.c = c; gridEl.appendChild(d);
   }
+  if(back){
+    G.words.filter(w => w.found).forEach(w => (w.painted || w.cells).forEach(([r,c]) => { const e = cellAt(r,c); e.classList.add("found"); e.style.background = w.color; }));
+    setTimeout(() => toast(T("resumed")), 250);
+  }
   renderWords();
-  clearInterval(timerIV); $("#timer").textContent = "0:00";
+  clearInterval(timerIV); $("#timer").textContent = fmt(G.secs);
   timerIV = setInterval(()=>{ if(G.paused) return; G.secs++; $("#timer").textContent = fmt(G.secs); }, 1000);
   show("game");
 }
@@ -1023,11 +1046,11 @@ function trySelect(cells){
      (w.cells.map(x=>x.join(",")).join("|")===key || [...w.cells].reverse().map(x=>x.join(",")).join("|")===key))
      || G.words.find(w => !w.found && (w.word===str || w.word===[...str].reverse().join("")));
   if(!hit){ beep(140,.12,"square",.04); return false; }
-  hit.found = true; hit.color = PALETTE[G.colorIdx++ % PALETTE.length]; G.found++;
+  hit.found = true; hit.color = PALETTE[G.colorIdx++ % PALETTE.length]; G.found++; hit.painted = cells;
   cells.forEach(([r,c])=>{ const e = cellAt(r,c); e.classList.add("found"); e.style.background = hit.color; });
   renderWords(); jingle([660,880,1175]);
   const yums = T("yums"); toast(yums[Math.floor(Math.random()*yums.length)]);
-  if(G.found === G.words.length) setTimeout(win, 650);
+  if(G.found === G.words.length) setTimeout(win, 650); else saveGame();
   return true;
 }
 function toast(txt){
@@ -1188,11 +1211,11 @@ $("#winDouble").onclick = () => {
     if(await adCoins("double", G.earned)){ G.doubled = true; $("#winDouble").hidden = true; $("#winCoins").textContent = T("plus_coins", { n:G.earned*2 }); }
   });
 };
-$("#newBtn").onclick = () => { beep(700); diff = G.diff; startGame(G.cat); };
-$("#backBtn").onclick = () => { clearInterval(timerIV); beep(400); renderCats(); show("cats"); };
+$("#newBtn").onclick = () => { beep(700); diff = G.diff; startGame(G.cat, true); };
+$("#backBtn").onclick = () => { saveGame(); clearInterval(timerIV); beep(400); renderCats(); show("cats"); };
 
 function win(){
-  clearInterval(timerIV);
+  clearInterval(timerIV); dropSave(G.cat.id, G.diff);
   const done = store.get("soup-done") || {};
   const key = bestKey(G.cat.id, G.diff), best = done[key];
   const isBest = !best || G.secs < best;
@@ -1589,7 +1612,7 @@ $("#delAcct").onclick = async e => {
 $("#histBtn").onclick = () => { beep(660); tab = "me"; renderHist(); show("hist"); };
 $("#histBack").onclick = () => { beep(400); renderCats(); show("cats"); };
 
-$("#winAgain").onclick = () => { diff = G.diff; startGame(G.cat); };
+$("#winAgain").onclick = () => { diff = G.diff; startGame(G.cat, true); };
 $("#winCats").onclick = () => { renderCats(); show("cats"); };
 })();
 </script>
