@@ -895,11 +895,16 @@ $("#pickBack").onclick = () => { beep(400); openGroup = null; renderCats(); };
 
 /* ---------- Puzzle generation ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function build(words){
-  for(let attempt=0; attempt<80; attempt++){
+/* Every new bowl should feel like a new game: words from the last bowls of this flavor go to the back
+   of the line, and a word that has to come back never sits in the same spot and direction as before. */
+function build(words, key){
+  const memo = store.get("soup-recent") || {}, prev = memo[key] || { words:[], spots:{} };
+  const fits_ = words.filter(w=>w.length<=SIZE);
+  const fresh = shuffle(fits_.filter(w => !prev.words.includes(w))), again = shuffle(fits_.filter(w => prev.words.includes(w)));
+  for(let attempt=0; attempt<120; attempt++){
     const g = Array.from({length:SIZE},()=>Array(SIZE).fill(""));
     const placed = [];
-    const list = shuffle(words.filter(w=>w.length<=SIZE).slice()).slice(0,PICK).sort((a,b)=>b.length-a.length);
+    const list = (attempt ? shuffle(fresh.slice()).concat(shuffle(again.slice())) : fresh.concat(again)).slice(0,PICK).sort((a,b)=>b.length-a.length);
     let ok = true;
     for(const w of list){
       let put = false;
@@ -908,6 +913,7 @@ function build(words){
         const r0 = Math.floor(Math.random()*SIZE), c0 = Math.floor(Math.random()*SIZE);
         const r1 = r0 + dr*(w.length-1), c1 = c0 + dc*(w.length-1);
         if(r1<0||r1>=SIZE||c1<0||c1>=SIZE) continue;
+        if(prev.spots[w] === [r0,c0,dr,dc].join() && tries < 280) continue; // same place as last time: try elsewhere
         let fits = true;
         for(let i=0;i<w.length;i++){ const ch = g[r0+dr*i][c0+dc*i]; if(ch && ch!==w[i]){ fits=false; break; } }
         if(!fits) continue;
@@ -938,8 +944,12 @@ function build(words){
     // hard: most filler letters come from the hidden words themselves, so nothing stands out
     for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(!g[r][c])
       g[r][c] = decoys && Math.random() < .7 ? pool[Math.floor(Math.random()*pool.length)] : A[Math.floor(Math.random()*A.length)];
+    // remember this bowl (its words count as "recent" until they have been rested for a game)
+    const spots = {}; placed.forEach(x => { const [a,b] = x.cells, d = b ? [b[0]-a[0], b[1]-a[1]] : [0,1]; spots[x.word] = [a[0],a[1],d[0],d[1]].join(); });
+    memo[key] = { words: list, spots }; store.set("soup-recent", memo);
     return { grid:g, words:placed.sort((a,b)=>a.word.localeCompare(b.word)) };
   }
+  return null;
 }
 
 /* ---------- Game ---------- */
@@ -950,7 +960,7 @@ const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 function startGame(cat){
   const D = DIFFS[diff];
   SIZE = D.size; PICK = D.pick; DIRS = D.dirs;
-  const p = build(cat.words);
+  const p = build(cat.words, cat.id + ":" + diff + ":" + lang);
   G = { cat, diff, ...p, secs:0, anchor:null, sel:[], dragging:false, start:null, colorIdx:0, found:0, hints:0 };
   $("#game").style.setProperty("--c", cat.c);
   openGroup = cat.group.id;
