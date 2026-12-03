@@ -544,7 +544,9 @@ es:{
   fastest_d:"MÁS RÁPIDOS · {d}", timecol:"TIEMPO", nogames_d:"Aún no hay partidas en {d}.", nogames:"Aún no hay partidas.",
   tapclear:"TOCA OTRA VEZ PARA BORRAR", cantclear:"NO SE PUDO BORRAR", tapdelete:"TOCA OTRA VEZ: BORRAR PARA SIEMPRE", deleting:"BORRANDO...", cantdelete:"NO SE PUDO BORRAR", language:"IDIOMA"
 }};
-const T = (k, v) => { const s = STR[lang][k] ?? STR.en[k] ?? k; return typeof s === "string" && v ? s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "") : s; };
+// the pixel font smudges accents at small sizes, so ALL-CAPS text drops them (Ñ stays)
+const caps = s => /[a-zß-ÿ]/.test(s.replace(/\{\w+\}/g, "")) ? s : s.replace(/Ñ/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "Ñ");
+const T = (k, v) => { let s = STR[lang][k] ?? STR.en[k] ?? k; if(typeof s !== "string") return Array.isArray(s) ? s.map(caps) : s; s = caps(s); return v ? s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "") : s; };
 // names of the main categories and flavors (English is in GROUPS below)
 const GNAMES = {
   pt:{ animals:"ANIMAIS", movies:"FILMES", series:"SÉRIES", sports:"DESPORTO", music:"MÚSICA", world:"MUNDO", food:"COMIDA" },
@@ -669,12 +671,12 @@ const GROUPS = [
 ];
 // flat list of every flavor; "label" is the short name shown in game
 // names and words follow the chosen language (getters), ids never change
-GROUPS.forEach(g => { g.en = g.name; Object.defineProperty(g, "name", { get(){ return (GNAMES[lang] && GNAMES[lang][g.id]) || g.en; } }); });
+GROUPS.forEach(g => { g.en = g.name; Object.defineProperty(g, "name", { get(){ return caps((GNAMES[lang] && GNAMES[lang][g.id]) || g.en); } }); });
 const wordCache = {};
 const CATS = GROUPS.flatMap(g => g.subs.map(sub => {
   const c = { id:sub.id, group:g, c:sub.c || g.c, icon:ICONS[sub.icon || g.icon], en:sub.name, enWords:sub.words, general: sub.name === "GENERAL" };
   Object.defineProperties(c, {
-    name:{ get(){ return c.general ? T("general") : (SNAMES[lang] && SNAMES[lang][c.id]) || c.en; } },
+    name:{ get(){ return c.general ? T("general") : caps((SNAMES[lang] && SNAMES[lang][c.id]) || c.en); } },
     label:{ get(){ return c.general ? g.name : c.name; } },
     words:{ get(){ const k = lang + ":" + c.id; return wordCache[k] || (wordCache[k] = ((WORDS[lang] && WORDS[lang][c.id]) || c.enWords).map(normWord)); } }
   });
