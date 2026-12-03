@@ -106,7 +106,9 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
 .cat .cname{font-family:var(--display);font-size:10px;line-height:1.5}
 .cat .cmeta{font-size:18px;color:var(--dim);line-height:1}
 .cat .star{order:9;display:flex;align-items:center;gap:0;background:#0a0f17;border:2px solid #000;padding:4px 6px;margin-top:-2px;font-family:var(--display);font-size:7px;line-height:1;color:var(--mint)}
-.pickrow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.pickrow{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:4px}
+.btn.homebtn{flex:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--broth);color:#000;font-size:12px;padding:12px 8px}
+.btn.homebtn .pix{width:20px;height:20px}
 .pickrow .pick{margin:0;flex:1;min-width:0}
 /* ---------- Login ---------- */
 #login{justify-content:center}
@@ -296,7 +298,7 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
     <div class="diff" id="diff" role="group" aria-label="Difficulty"></div>
     <p class="dinfo" id="dinfo"></p>
     <div class="pickrow">
-      <button class="iconbtn" id="pickBack" hidden aria-label="All categories" data-i18n="all">&lt; ALL</button>
+      <button class="btn homebtn" id="pickBack" hidden aria-label="Home: all categories"><canvas class="pix" id="homeIcon"></canvas><span data-i18n="home">HOME</span></button>
       <h2 class="pick" id="pickTitle">PICK A FLAVOR</h2>
     </div>
     <div class="catgrid" id="catgrid"></div>
@@ -458,7 +460,7 @@ const navLang = String((navigator.languages && navigator.languages[0]) || naviga
 let lang = LANGS.includes(store.get("soup-lang")) ? store.get("soup-lang") : (navLang.startsWith("pt") ? "pt" : navLang.startsWith("es") ? "es" : "en");
 const STR = {
 en:{
-  tagline:"A bowl full of hidden words", tap:"TAP TO START", cooking:"COOKING\nLETTERS...", profile:"PROFILE", pick:"PICK A FLAVOR", all:"< ALL",
+  tagline:"A bowl full of hidden words", tap:"TAP TO START", cooking:"COOKING\nLETTERS...", profile:"PROFILE", pick:"PICK A FLAVOR", all:"< ALL", home:"HOME",
   welcome:"WELCOME TO\nTHE SOUP!", login:"LOG IN", signup:"SIGN UP", email:"EMAIL", password:"PASSWORD", forgot:"FORGOT PASSWORD?",
   nickname:"NICKNAME", yourname:"YOUR NAME", pass8:"PASSWORD (8+ LETTERS)", create:"CREATE ACCOUNT", choosenew:"Choose a new password for your account.",
   newpass8:"NEW PASSWORD (8+ LETTERS)", savepass:"SAVE PASSWORD", orjust:"or just play, no account needed", guest:"PLAY AS GUEST", offline:"PLAY OFFLINE", privacy:"PRIVACY",
@@ -496,7 +498,7 @@ en:{
   tapclear:"TAP AGAIN TO CLEAR", cantclear:"COULDN'T CLEAR", tapdelete:"TAP AGAIN: DELETE FOREVER", deleting:"DELETING...", cantdelete:"COULDN'T DELETE", language:"LANGUAGE"
 },
 pt:{
-  tagline:"Uma tigela cheia de palavras escondidas", tap:"TOCA PARA COMEÇAR", cooking:"A COZINHAR\nLETRAS...", profile:"PERFIL", pick:"ESCOLHE UM SABOR", all:"< TODOS",
+  tagline:"Uma tigela cheia de palavras escondidas", tap:"TOCA PARA COMEÇAR", cooking:"A COZINHAR\nLETRAS...", profile:"PERFIL", pick:"ESCOLHE UM SABOR", all:"< TODOS", home:"INÍCIO",
   welcome:"BEM-VINDO\nÀ SOPA!", login:"ENTRAR", signup:"REGISTAR", email:"EMAIL", password:"PALAVRA-PASSE", forgot:"ESQUECESTE A PALAVRA-PASSE?",
   nickname:"ALCUNHA", yourname:"O TEU NOME", pass8:"PALAVRA-PASSE (8+ CARACTERES)", create:"CRIAR CONTA", choosenew:"Escolhe uma nova palavra-passe para a tua conta.",
   newpass8:"NOVA PALAVRA-PASSE (8+ CARACTERES)", savepass:"GUARDAR PALAVRA-PASSE", orjust:"ou joga já, sem conta", guest:"JOGAR COMO CONVIDADO", offline:"JOGAR OFFLINE", privacy:"PRIVACIDADE",
@@ -534,7 +536,7 @@ pt:{
   tapclear:"TOCA OUTRA VEZ PARA APAGAR", cantclear:"NÃO DEU PARA APAGAR", tapdelete:"TOCA OUTRA VEZ: APAGAR PARA SEMPRE", deleting:"A APAGAR...", cantdelete:"NÃO DEU PARA APAGAR", language:"IDIOMA"
 },
 es:{
-  tagline:"Un tazón lleno de palabras escondidas", tap:"TOCA PARA EMPEZAR", cooking:"COCINANDO\nLETRAS...", profile:"PERFIL", pick:"ELIGE UN SABOR", all:"< TODOS",
+  tagline:"Un tazón lleno de palabras escondidas", tap:"TOCA PARA EMPEZAR", cooking:"COCINANDO\nLETRAS...", profile:"PERFIL", pick:"ELIGE UN SABOR", all:"< TODOS", home:"INICIO",
   welcome:"¡BIENVENIDO\nA LA SOPA!", login:"ENTRAR", signup:"REGISTRARSE", email:"CORREO", password:"CONTRASEÑA", forgot:"¿OLVIDASTE LA CONTRASEÑA?",
   nickname:"APODO", yourname:"TU NOMBRE", pass8:"CONTRASEÑA (8+ CARACTERES)", create:"CREAR CUENTA", choosenew:"Elige una nueva contraseña para tu cuenta.",
   newpass8:"NUEVA CONTRASEÑA (8+ CARACTERES)", savepass:"GUARDAR CONTRASEÑA", orjust:"o juega ya, sin cuenta", guest:"JUGAR COMO INVITADO", offline:"JUGAR SIN CONEXIÓN", privacy:"PRIVACIDAD",
@@ -579,9 +581,9 @@ const GNAMES = {
   pt:{ animals:"ANIMAIS", movies:"FILMES", series:"SÉRIES", sports:"DESPORTO", music:"MÚSICA", world:"MUNDO", food:"COMIDA" },
   es:{ animals:"ANIMALES", movies:"PELÍCULAS", series:"SERIES", sports:"DEPORTES", music:"MÚSICA", world:"MUNDO", food:"COMIDA" } };
 const SNAMES = {
-  pt:{ ocean:"OCEANO", farm:"QUINTA", jungle:"SELVA", pets:"MASCOTES", hunger:"JOGOS DA FOME", animation:"ANIMAÇÃO", football:"FUTEBOL", olympics:"OLÍMPICOS",
+  pt:{ ocean:"OCEANO", farm:"QUINTA", jungle:"SELVA", pets:"MASCOTES", potter:"ESCOLA DE MAGIA", hunger:"SOBREVIVÊNCIA", starwars:"SAGA ESPACIAL", friends:"SITCOM", stranger:"MISTÉRIO ANOS 80", animation:"ANIMAÇÃO", football:"FUTEBOL", olympics:"OLÍMPICOS",
        instruments:"INSTRUMENTOS", genres:"GÉNEROS", countries:"PAÍSES", capitals:"CAPITAIS", space:"ESPAÇO", snacks:"PETISCOS", fruits:"FRUTAS", sweets:"DOCES" },
-  es:{ ocean:"OCÉANO", farm:"GRANJA", jungle:"SELVA", pets:"MASCOTAS", hunger:"JUEGOS DEL HAMBRE", animation:"ANIMACIÓN", football:"FÚTBOL", olympics:"OLIMPIADAS",
+  es:{ ocean:"OCÉANO", farm:"GRANJA", jungle:"SELVA", pets:"MASCOTAS", potter:"ESCUELA DE MAGIA", hunger:"SUPERVIVENCIA", starwars:"SAGA ESPACIAL", friends:"COMEDIA", stranger:"MISTERIO AÑOS 80", animation:"ANIMACIÓN", football:"FÚTBOL", olympics:"OLIMPIADAS",
        instruments:"INSTRUMENTOS", genres:"GÉNEROS", countries:"PAÍSES", capitals:"CAPITALES", space:"ESPACIO", snacks:"APERITIVOS", fruits:"FRUTAS", sweets:"DULCES" } };
 /* Word lists per language, by flavor id. Accents are removed for the grid (Ñ stays in Spanish).
    A flavor missing here uses its English words. Keep at least 16 words per flavor. */
@@ -593,11 +595,11 @@ pt:{
   jungle:["GORILA","LEOPARDO","CHITA","HIPOPOTAMO","RINOCERONTE","JAGUAR","TUCANO","PITAO","MACACO","HIENA","CROCODILO","CAMALEAO","PREGUICA","PAPAGAIO","TAPIR","ANACONDA"],
   pets:["CAO","GATO","HAMSTER","PEIXINHO","PAPAGAIO","COELHO","TARTARUGA","CACHORRO","GATINHO","CANARIO","GERBO","LAGARTO","FURAO","RATO","TRELA","COLEIRA"],
   movies:["TITANIC","AVATAR","TUBARAO","ROCKY","GREASE","MATRIX","ORIGEM","GLADIADOR","BARBIE","JOKER","DUNA","ALIEN","PSICO","PADRINHO","OPPENHEIMER","CASABLANCA"],
-  potter:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","VARINHA","FEITICO","POCAO","CORUJA","VASSOURA","SNITCH","QUIDDITCH","FEITICEIRO","DOBBY","CASTELO"],
-  hunger:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOLIO","DISTRITO","TRIBUTO","ARENA","CEIFA","MIMOGAIO","FLECHA","BAGAS","PATROCINADOR"],
+  potter:["VARINHA","FEITICO","POCAO","CORUJA","VASSOURA","FEITICEIRO","BRUXA","CASTELO","CALDEIRAO","DRAGAO","MAGIA","PERGAMINHO","CAPA","AMULETO","FANTASMA","ENCANTO"],
+  hunger:["ARENA","ARCO","FLECHA","TOCHA","CORDA","FACA","TENDA","ABRIGO","FLORESTA","FOGUEIRA","BUSSOLA","MAPA","AGUA","BAGAS","ARMADILHA","SOBREVIVENTE"],
   animation:["SHREK","FROZEN","VAIANA","COCO","ENCANTO","CARROS","BAMBI","DUMBO","ALADINO","MULAN","ENTRELACADOS","RATATUI","ZOOTROPOLIS","MINIMOS","INDOMAVEL","PINOQUIO"],
-  starwars:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FORCA","DROIDE","EWOK","TATOOINE","SABREDELUZ","REY","FALCAO","IMPERIO","REBELDE"],
-  stranger:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","MUNDOINVERTIDO","DEMOGORGON","VECNA"],
+  starwars:["IMPERIO","REBELDE","ROBO","LASER","NAVE","PILOTO","CAVALEIRO","SABRE","HIPERESPACO","ALIEN","PISTOLA","CAPITAO","PRINCESA","CONTRABANDISTA","ASTEROIDE","GALAXIA"],
+  stranger:["BICICLETA","WALKIETALKIE","ARCADA","MONSTRO","PORTAL","LABORATORIO","LANTERNA","CASSETE","SOMBRA","FLORESTA","SHOPPING","CAVE","MASMORRA","RADIO","PODERES","CIENTISTA"],
   sports:["FUTEBOL","TENIS","GOLFE","RAGUEBI","BOXE","ESQUI","HOQUEI","CRIQUE","SURF","KARATE","CICLISMO","BASEBOL","REMO","ESGRIMA","JUDO","VOLEIBOL"],
   football:["GOLO","PENALTI","GUARDAREDES","AVANCADO","FORADEJOGO","CANTO","ARBITRO","ESTADIO","DRIBLE","CABECEAMENTO","CARRINHO","EXTREMO","CAPITAO","TROFEU","RELVADO","LIVRE"],
   olympics:["MEDALHA","OURO","PRATA","BRONZE","TOCHA","PODIO","VELOCIDADE","MARATONA","BARREIRAS","DARDO","DISCO","TIROCOMARCO","SALTOS","ESTAFETA","GINASTA","NATACAO"],
@@ -610,6 +612,7 @@ pt:{
   snacks:["PIZZA","MASSA","TACO","SOPA","HAMBURGUER","DONUT","BOLACHA","QUEIJO","TOSTA","PREGO","BIFANA","SUSHI","PIPOCAS","AZEITONAS","NACHOS","CROQUETE"],
   fruits:["MACA","BANANA","MANGA","CEREJA","UVA","LIMAO","LARANJA","PESSEGO","PERA","KIWI","PAPAIA","MELAO","AMEIXA","COCO","ANANAS","MORANGO"],
   sweets:["BOLO","BOLACHA","DONUT","BROWNIE","PUDIM","CUPCAKE","QUEQUE","REBUCADO","WAFFLE","PANQUECA","CHURRO","PASTELDENATA","TARTE","MACARON","GELADO","CHOCOLATE"],
+  friends:["SOFA","CAFE","CHAVENA","APARTAMENTO","COLEGA","VIZINHO","CASAMENTO","ENCONTRO","PIADA","GARGALHADA","FESTA","JANTAR","NAMORO","AMIGO","PIZZA","TELEFONE"],
 },
 es:{
   animals:["LEON","TIGRE","CEBRA","JIRAFA","MONO","PANDA","KOALA","CONEJO","TORTUGA","LORO","PINGUINO","ELEFANTE","DELFIN","ZORRO","BUHO","CAMELLO","HIPOPOTAMO","PEREZOSO","LOBO","CANGURO"],
@@ -618,11 +621,11 @@ es:{
   jungle:["GORILA","LEOPARDO","GUEPARDO","HIPOPOTAMO","RINOCERONTE","JAGUAR","TUCAN","PITON","MONO","HIENA","COCODRILO","CAMALEON","PEREZOSO","LORO","TAPIR","ANACONDA"],
   pets:["PERRO","GATO","HAMSTER","PEZ","LORO","CONEJO","TORTUGA","CACHORRO","GATITO","CANARIO","JERBO","LAGARTO","HURON","RATON","CORREA","COLLAR"],
   movies:["TITANIC","AVATAR","TIBURON","ROCKY","GREASE","MATRIX","ORIGEN","GLADIADOR","BARBIE","JOKER","DUNA","ALIEN","PSICOSIS","PADRINO","OPPENHEIMER","CASABLANCA"],
-  potter:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","VARITA","HECHIZO","POCION","LECHUZA","ESCOBA","SNITCH","QUIDDITCH","MAGO","DOBBY","CASTILLO"],
-  hunger:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOLIO","DISTRITO","TRIBUTO","ARENA","COSECHA","SINSAJO","FLECHA","BAYAS","PATROCINADOR"],
+  potter:["VARITA","HECHIZO","POCION","LECHUZA","ESCOBA","MAGO","BRUJA","CASTILLO","CALDERO","DRAGON","MAGIA","PERGAMINO","CAPA","AMULETO","FANTASMA","ENCANTO"],
+  hunger:["ARENA","ARCO","FLECHA","ANTORCHA","CUERDA","CUCHILLO","TIENDA","REFUGIO","BOSQUE","FOGATA","BRUJULA","MAPA","AGUA","BAYAS","TRAMPA","SUPERVIVIENTE"],
   animation:["SHREK","FROZEN","MOANA","COCO","ENCANTO","CARS","BAMBI","DUMBO","ALADDIN","MULAN","ENREDADOS","RATATOUILLE","ZOOTOPIA","MINIONS","VALIENTE","PINOCHO"],
-  starwars:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FUERZA","DROIDE","EWOK","TATOOINE","SABLEDELUZ","REY","HALCON","IMPERIO","REBELDE"],
-  stranger:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","MUNDODELREVES","DEMOGORGON","VECNA"],
+  starwars:["IMPERIO","REBELDE","ROBOT","LASER","NAVE","PILOTO","CABALLERO","SABLE","HIPERESPACIO","ALIEN","PISTOLA","CAPITAN","PRINCESA","CONTRABANDISTA","ASTEROIDE","GALAXIA"],
+  stranger:["BICICLETA","WALKIETALKIE","RECREATIVOS","MONSTRUO","PORTAL","LABORATORIO","LINTERNA","CASETE","SOMBRA","BOSQUE","CENTROCOMERCIAL","SOTANO","MAZMORRA","RADIO","PODERES","CIENTIFICO"],
   sports:["FUTBOL","TENIS","GOLF","RUGBY","BOXEO","ESQUI","HOCKEY","CRIQUET","SURF","KARATE","CICLISMO","BEISBOL","REMO","ESGRIMA","JUDO","VOLEIBOL"],
   football:["GOL","PENALTI","PORTERO","DELANTERO","FUERADEJUEGO","CORNER","ARBITRO","ESTADIO","REGATE","CABEZAZO","ENTRADA","EXTREMO","CAPITAN","TROFEO","CAMPO","TIROLIBRE"],
   olympics:["MEDALLA","ORO","PLATA","BRONCE","ANTORCHA","PODIO","VELOCIDAD","MARATON","VALLAS","JABALINA","DISCO","TIROCONARCO","SALTOS","RELEVOS","GIMNASTA","NATACION"],
@@ -635,6 +638,7 @@ es:{
   snacks:["PIZZA","PASTA","TACO","FIDEOS","HAMBURGUESA","ROSQUILLA","GALLETA","QUESO","TORTILLA","EMPANADA","GOFRE","SUSHI","PALOMITAS","ACEITUNAS","NACHOS","CROQUETA"],
   fruits:["MANZANA","PLATANO","MANGO","CEREZA","UVA","LIMON","NARANJA","MELOCOTON","PERA","KIWI","PAPAYA","MELON","CIRUELA","COCO","PIÑA","FRESA"],
   sweets:["TARTA","GALLETA","DONUT","BROWNIE","FLAN","CUPCAKE","MAGDALENA","CARAMELO","GOFRE","TORTITA","CHURRO","TURRON","PASTEL","MACARON","HELADO","CHOCOLATE"],
+  friends:["SOFA","CAFE","TAZA","APARTAMENTO","COMPAÑERO","VECINO","BODA","CITA","CHISTE","CARCAJADA","FIESTA","CENA","NOVIO","AMIGO","PIZZA","TELEFONO"],
 }};
 const normWord = w => String(w).toUpperCase().replace(/Ñ/g, "\u0001").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\u0001/g, "Ñ").replace(/[^A-ZÑ]/g, "");
 // put the current language into every element marked data-i18n (text), data-i18n-ph (placeholder)
@@ -655,45 +659,68 @@ const ICONS = {
   paw:[".##..##.",".##..##.","........","##....##","##.##.##","..####..",".######.","..####.."], ocean:["........","...###..","#.#####.","######o#","#.######","...####.","....##..","........"], clap:["#o#o#o#o","o#o#o#o#","########","#......#","#.####.#","#......#","########","........"], wand:[".....o..","....ooo.",".....o..","....#...","...#....","..#.....",".#......","#......."], fire:["...#....","...##...","..###...","..####..",".##o##..",".#ooo##.",".#ooo#..","..###..."],
   tv:["..#..#..","...##...","########","#oooooo#","#oooooo#","#oooooo#","########",".#....#."], ball:["..####..",".#o##o#.","#oo##oo#","########","########","#oo##oo#",".#o##o#.","..####.."], note:["...#####","...#####","...#...#","...#...#",".###.###","########","####.###",".##...#."], globe:["..####..",".#xx#x#.","#xxx##x#","#x#xxx##","##xx#xx#","#x##xx##",".#xx#x#.","..####.."], rocket:["...##...","..####..","..#oo#..","..####..","..####..",".######.",".#.##.#.","...oo..."], snack:["..####..",".#o##o#.","########","oooooooo","########","xxxxxxxx",".######.","........"],
 };
+// one icon per flavor. Colors: # flavor color, o cream, x mint, k black, w white, r red, y yellow, g green, b blue, n brown, d grey, p pink
+ICONS.cat = ["#......#","##....##","########","#k####k#","###pp###","o######o",".######.","..####.."];
+ICONS.barn = ["...rr...","..rrrr..",".rrrrrr.","rrrrrrrr",".rnoonr.",".ronnor.",".ronnor.",".rnoonr."];
+ICONS.palm = [".gg..gg.","gggggggg","g..nn..g","...n....","...n....","....n...","....n...","..yyyy.."];
+ICONS.bone = ["........","oo....oo","ooo..ooo",".oooooo.",".oooooo.","ooo..ooo","oo....oo","........"];
+ICONS.popcorn = [".o.oo.o.","oooyoooo","oyoooooy","rwrwrwrw","rwrwrwrw",".wrwrwr.",".wrwrwr.","..rwrw.."];
+ICONS.star = ["...yy...","...yy...","yyyyyyyy",".ykyyky.","..yyyy..",".yyyyyy.",".yy..yy.","yy....yy"];
+ICONS.fighter = ["#..##..#","#..##..#","#.####.#","########","#.#oo#.#","#..##..#","#..##..#","...rr..."];
+ICONS.play = ["########","#kkkkkk#","#kwkkkk#","#kwwkkk#","#kwwwkk#","#kwwkkk#","#kwkkkk#","########"];
+ICONS.sofa = ["........",".######.",".######.","##oooo##","########","########",".n....n.","........"];
+ICONS.tape = ["........","########","#oooooo#","#kwkkwk#","#oooooo#","##k##k##","########","........"];
+ICONS.trophy = ["yyyyyyyy","y.yyyy.y","y.yyyy.y",".yyyyyy.","..yyyy..","...yy...","..yyyy..",".nnnnnn."];
+ICONS.soccer = ["..wwww..",".wwwwww.","wwwkkwww","wwkkkkww","kwkkkkwk","wwwkkwww",".kwwwwk.","..wkkw.."];
+ICONS.medal = ["rr....bb",".rr..bb.","..rrbb..","...yy...","..yyyy..",".yyoyyy.",".yyyyyy.","..yyyy.."];
+ICONS.phones = ["..####..",".#....#.","#......#","#......#","##....##","###..###","###..###",".#....#."];
+ICONS.drum = ["n......n",".n....n.","..n..n..","oooooooo","r#r#r#r#","rrrrrrrr","r#r#r#r#",".rrrrrr."];
+ICONS.vinyl = ["..dddd..",".dwdddd.","ddd##ddd","dd#kk#dd","dd#kk#dd","ddd##ddd",".dddddd.","..dddd.."];
+ICONS.flag = ["n.......","nrrrrr..","nrrrrrr.","nwwwwwww","nwwwwww.","nbbbbbb.","nbbbbb..","n......."];
+ICONS.temple = ["...##...",".######.","########","o.o..o.o","o.o..o.o","o.o..o.o","########","########"];
+ICONS.pizza = ["nnnnnnnn","yyryyyry",".yyyyyy.",".yryyry.","..yyyy..","..ryyy..","...yy...","...y...."];
+ICONS.apple = ["....n...","...ngg..",".rrnrrr.","rwrrrrrr","rwrrrrrr","rrrrrrrr",".rrrrrr.","..rrrr.."];
+ICONS.cupcake = ["...r....","..pppp..",".pppppp.","pppppppp","nononono",".nonono.",".nonono.","..nono.."];
+ICONS.home = ["...##...","..####..",".######.","########",".######.",".##oo##.",".##oo##.",".##oo##."];
 const GROUPS = [
   { id:"animals", name:"ANIMALS", c:"#5fd3b0", icon:"paw", subs:[
-    { id:"animals", name:"GENERAL", words:["LION","TIGER","ZEBRA","GIRAFFE","MONKEY","PANDA","KOALA","RABBIT","TURTLE","PARROT","PENGUIN","ELEPHANT","DOLPHIN","FOX","OWL","CAMEL","HIPPO","SLOTH","WOLF","KANGAROO"] },
+    { id:"animals", name:"GENERAL", icon:"cat", words:["LION","TIGER","ZEBRA","GIRAFFE","MONKEY","PANDA","KOALA","RABBIT","TURTLE","PARROT","PENGUIN","ELEPHANT","DOLPHIN","FOX","OWL","CAMEL","HIPPO","SLOTH","WOLF","KANGAROO"] },
     { id:"ocean", name:"OCEAN", c:"#3fc4d6", icon:"ocean", words:["SHARK","WHALE","CORAL","OCTOPUS","CRAB","SEAHORSE","JELLYFISH","WAVE","SHELL","REEF","SQUID","OYSTER","TURTLE","LOBSTER","SEAL","STARFISH"] },
-    { id:"farm", name:"FARM", c:"#ffd36e", words:["COW","PIG","HORSE","SHEEP","GOAT","CHICKEN","DUCK","DONKEY","ROOSTER","TURKEY","LLAMA","GOOSE","BULL","LAMB","PONY","TRACTOR"] },
-    { id:"jungle", name:"JUNGLE", c:"#8be37a", words:["GORILLA","LEOPARD","CHEETAH","HIPPO","RHINO","JAGUAR","TOUCAN","PYTHON","MONKEY","HYENA","CROCODILE","CHAMELEON","SLOTH","PARROT","TAPIR","ANACONDA"] },
-    { id:"pets", name:"PETS", c:"#ff8fa3", words:["DOG","CAT","HAMSTER","GOLDFISH","PARROT","RABBIT","TURTLE","PUPPY","KITTEN","CANARY","GERBIL","LIZARD","FERRET","MOUSE","LEASH","COLLAR"] },
+    { id:"farm", name:"FARM", c:"#ffd36e", icon:"barn", words:["COW","PIG","HORSE","SHEEP","GOAT","CHICKEN","DUCK","DONKEY","ROOSTER","TURKEY","LLAMA","GOOSE","BULL","LAMB","PONY","TRACTOR"] },
+    { id:"jungle", name:"JUNGLE", c:"#8be37a", icon:"palm", words:["GORILLA","LEOPARD","CHEETAH","HIPPO","RHINO","JAGUAR","TOUCAN","PYTHON","MONKEY","HYENA","CROCODILE","CHAMELEON","SLOTH","PARROT","TAPIR","ANACONDA"] },
+    { id:"pets", name:"PETS", c:"#ff8fa3", icon:"bone", words:["DOG","CAT","HAMSTER","GOLDFISH","PARROT","RABBIT","TURTLE","PUPPY","KITTEN","CANARY","GERBIL","LIZARD","FERRET","MOUSE","LEASH","COLLAR"] },
   ]},
   { id:"movies", name:"MOVIES", c:"#ff8fa3", icon:"clap", subs:[
-    { id:"movies", name:"GENERAL", words:["TITANIC","AVATAR","JAWS","ROCKY","GREASE","MATRIX","INCEPTION","GLADIATOR","BARBIE","JOKER","DUNE","ALIEN","PSYCHO","GODFATHER","OPPENHEIMER","CASABLANCA"] },
-    { id:"potter", name:"HARRY POTTER", c:"#b48cff", icon:"wand", words:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","WAND","SPELL","POTION","OWL","BROOM","SNITCH","QUIDDITCH","WIZARD","DOBBY","CASTLE"] },
-    { id:"hunger", name:"HUNGER GAMES", c:"#e8553e", icon:"fire", words:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOL","DISTRICT","TRIBUTE","ARENA","REAPING","MOCKINGJAY","ARROW","BERRIES","SPONSOR"] },
-    { id:"animation", name:"ANIMATION", c:"#ffd36e", words:["SHREK","FROZEN","MOANA","COCO","ENCANTO","CARS","BAMBI","DUMBO","ALADDIN","MULAN","TANGLED","RATATOUILLE","ZOOTOPIA","MINIONS","BRAVE","PINOCCHIO"] },
-    { id:"starwars", name:"STAR WARS", c:"#6fb7ff", words:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FORCE","DROID","EWOK","TATOOINE","LIGHTSABER","REY","FALCON","EMPIRE","REBEL"] },
+    { id:"movies", name:"GENERAL", icon:"popcorn", words:["TITANIC","AVATAR","JAWS","ROCKY","GREASE","MATRIX","INCEPTION","GLADIATOR","BARBIE","JOKER","DUNE","ALIEN","PSYCHO","GODFATHER","OPPENHEIMER","CASABLANCA"] },
+    { id:"potter", name:"MAGIC SCHOOL", c:"#b48cff", icon:"wand", words:["WAND","SPELL","POTION","OWL","BROOM","WIZARD","WITCH","CASTLE","CAULDRON","DRAGON","MAGIC","SCROLL","CLOAK","AMULET","GHOST","CHARM"] },
+    { id:"hunger", name:"SURVIVAL", c:"#e8553e", icon:"fire", words:["ARENA","BOW","ARROW","TORCH","ROPE","KNIFE","TENT","SHELTER","FOREST","CAMPFIRE","COMPASS","MAP","WATER","BERRIES","TRAP","SURVIVOR"] },
+    { id:"animation", name:"ANIMATION", c:"#ffd36e", icon:"star", words:["SHREK","FROZEN","MOANA","COCO","ENCANTO","CARS","BAMBI","DUMBO","ALADDIN","MULAN","TANGLED","RATATOUILLE","ZOOTOPIA","MINIONS","BRAVE","PINOCCHIO"] },
+    { id:"starwars", name:"SPACE SAGA", c:"#6fb7ff", icon:"fighter", words:["EMPIRE","REBEL","ROBOT","LASER","STARSHIP","PILOT","KNIGHT","SABER","HYPERSPACE","ALIEN","BLASTER","CAPTAIN","PRINCESS","SMUGGLER","ASTEROID","GALAXY"] },
   ]},
   { id:"series", name:"TV SERIES", c:"#ffd36e", icon:"tv", subs:[
-    { id:"series", name:"GENERAL", words:["FRIENDS","LOST","DEXTER","SHERLOCK","WEDNESDAY","BRIDGERTON","SEINFELD","NARCOS","OZARK","EUPHORIA","SUCCESSION","HOUSE","MERLIN","GLEE","DARK","SURVIVOR"] },
-    { id:"friends", name:"FRIENDS", c:"#ff9f5a", words:["RACHEL","ROSS","MONICA","CHANDLER","JOEY","PHOEBE","GUNTHER","JANICE","CENTRALPERK","MARCEL","EMMA","PIVOT","MIKE","CAROL","BEN","JUDY"] },
-    { id:"stranger", name:"STRANGER THINGS", c:"#e8553e", words:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","UPSIDEDOWN","DEMOGORGON","VECNA"] },
+    { id:"series", name:"GENERAL", icon:"play", words:["FRIENDS","LOST","DEXTER","SHERLOCK","WEDNESDAY","BRIDGERTON","SEINFELD","NARCOS","OZARK","EUPHORIA","SUCCESSION","HOUSE","MERLIN","GLEE","DARK","SURVIVOR"] },
+    { id:"friends", name:"SITCOM", c:"#ff9f5a", icon:"sofa", words:["SOFA","COFFEE","CAFE","APARTMENT","ROOMMATE","NEIGHBOR","WEDDING","DATE","JOKE","LAUGH","PARTY","THANKSGIVING","BREAKUP","DINNER","BESTFRIEND","PIZZA"] },
+    { id:"stranger", name:"80S MYSTERY", c:"#e8553e", icon:"tape", words:["BICYCLE","WALKIETALKIE","ARCADE","MONSTER","PORTAL","LAB","FLASHLIGHT","CASSETTE","SHADOW","FOREST","MALL","BASEMENT","DUNGEON","RADIO","POWERS","SCIENTIST"] },
   ]},
   { id:"sports", name:"SPORTS", c:"#8be37a", icon:"ball", subs:[
-    { id:"sports", name:"GENERAL", words:["SOCCER","TENNIS","GOLF","RUGBY","BOXING","SKIING","HOCKEY","CRICKET","SURFING","KARATE","CYCLING","BASEBALL","ROWING","FENCING","JUDO","VOLLEYBALL"] },
-    { id:"football", name:"FOOTBALL", c:"#5fd3b0", words:["GOAL","PENALTY","KEEPER","STRIKER","OFFSIDE","CORNER","REFEREE","STADIUM","DRIBBLE","HEADER","TACKLE","WINGER","CAPTAIN","TROPHY","PITCH","FREEKICK"] },
-    { id:"olympics", name:"OLYMPICS", c:"#f2b33d", words:["MEDAL","GOLD","SILVER","BRONZE","TORCH","PODIUM","SPRINT","MARATHON","HURDLES","JAVELIN","DISCUS","ARCHERY","DIVING","RELAY","GYMNAST","SWIMMING"] },
+    { id:"sports", name:"GENERAL", icon:"trophy", words:["SOCCER","TENNIS","GOLF","RUGBY","BOXING","SKIING","HOCKEY","CRICKET","SURFING","KARATE","CYCLING","BASEBALL","ROWING","FENCING","JUDO","VOLLEYBALL"] },
+    { id:"football", name:"FOOTBALL", c:"#5fd3b0", icon:"soccer", words:["GOAL","PENALTY","KEEPER","STRIKER","OFFSIDE","CORNER","REFEREE","STADIUM","DRIBBLE","HEADER","TACKLE","WINGER","CAPTAIN","TROPHY","PITCH","FREEKICK"] },
+    { id:"olympics", name:"OLYMPICS", c:"#f2b33d", icon:"medal", words:["MEDAL","GOLD","SILVER","BRONZE","TORCH","PODIUM","SPRINT","MARATHON","HURDLES","JAVELIN","DISCUS","ARCHERY","DIVING","RELAY","GYMNAST","SWIMMING"] },
   ]},
   { id:"music", name:"MUSIC", c:"#ff9f5a", icon:"note", subs:[
-    { id:"music", name:"GENERAL", words:["SONG","LYRICS","CHORUS","MELODY","RHYTHM","TEMPO","BAND","CONCERT","ALBUM","SINGER","STAGE","VOLUME","BEAT","HARMONY","ENCORE","MICROPHONE"] },
-    { id:"instruments", name:"INSTRUMENTS", c:"#ffd36e", words:["GUITAR","PIANO","DRUMS","VIOLIN","FLUTE","HARP","TRUMPET","CELLO","BANJO","UKULELE","SAXOPHONE","CLARINET","TUBA","ORGAN","OBOE","TAMBOURINE"] },
-    { id:"genres", name:"GENRES", c:"#b48cff", words:["ROCK","POP","JAZZ","BLUES","DISCO","FUNK","REGGAE","HIPHOP","OPERA","PUNK","METAL","SOUL","FADO","SAMBA","TECHNO","COUNTRY"] },
+    { id:"music", name:"GENERAL", icon:"phones", words:["SONG","LYRICS","CHORUS","MELODY","RHYTHM","TEMPO","BAND","CONCERT","ALBUM","SINGER","STAGE","VOLUME","BEAT","HARMONY","ENCORE","MICROPHONE"] },
+    { id:"instruments", name:"INSTRUMENTS", c:"#ffd36e", icon:"drum", words:["GUITAR","PIANO","DRUMS","VIOLIN","FLUTE","HARP","TRUMPET","CELLO","BANJO","UKULELE","SAXOPHONE","CLARINET","TUBA","ORGAN","OBOE","TAMBOURINE"] },
+    { id:"genres", name:"GENRES", c:"#b48cff", icon:"vinyl", words:["ROCK","POP","JAZZ","BLUES","DISCO","FUNK","REGGAE","HIPHOP","OPERA","PUNK","METAL","SOUL","FADO","SAMBA","TECHNO","COUNTRY"] },
   ]},
   { id:"world", name:"WORLD", c:"#7ad0ff", icon:"globe", subs:[
-    { id:"countries", name:"COUNTRIES", words:["BRAZIL","PORTUGAL","FRANCE","JAPAN","EGYPT","MEXICO","CANADA","ITALY","SPAIN","CHINA","INDIA","KENYA","PERU","CHILE","GREECE","NORWAY"] },
-    { id:"capitals", name:"CAPITALS", c:"#5fd3b0", words:["LISBON","PARIS","LONDON","MADRID","ROME","BERLIN","TOKYO","CAIRO","OTTAWA","LIMA","ATHENS","OSLO","DUBLIN","VIENNA","BRASILIA","NAIROBI"] },
+    { id:"countries", name:"COUNTRIES", icon:"flag", words:["BRAZIL","PORTUGAL","FRANCE","JAPAN","EGYPT","MEXICO","CANADA","ITALY","SPAIN","CHINA","INDIA","KENYA","PERU","CHILE","GREECE","NORWAY"] },
+    { id:"capitals", name:"CAPITALS", c:"#5fd3b0", icon:"temple", words:["LISBON","PARIS","LONDON","MADRID","ROME","BERLIN","TOKYO","CAIRO","OTTAWA","LIMA","ATHENS","OSLO","DUBLIN","VIENNA","BRASILIA","NAIROBI"] },
     { id:"space", name:"OUTER SPACE", c:"#6fb7ff", icon:"rocket", words:["PLANET","ROCKET","COMET","GALAXY","ORBIT","MOON","STAR","ALIEN","ASTEROID","NEBULA","SATURN","MARS","COSMOS","METEOR","SUN","ECLIPSE"] },
   ]},
   { id:"food", name:"FOOD", c:"#f2b33d", icon:"snack", subs:[
-    { id:"snacks", name:"SNACKS", words:["PIZZA","PASTA","TACO","NOODLE","BURGER","DONUT","COOKIE","CHEESE","BANANA","MANGO","WAFFLE","SUSHI","POPCORN","PICKLE","NACHOS","PRETZEL"] },
-    { id:"fruits", name:"FRUITS", c:"#8be37a", words:["APPLE","BANANA","MANGO","CHERRY","GRAPE","LEMON","ORANGE","PEACH","PEAR","KIWI","PAPAYA","MELON","PLUM","COCONUT","PINEAPPLE","STRAWBERRY"] },
-    { id:"sweets", name:"SWEETS", c:"#ff8fa3", words:["CAKE","COOKIE","DONUT","BROWNIE","PUDDING","CUPCAKE","MUFFIN","CANDY","WAFFLE","PANCAKE","CHURRO","FUDGE","TART","MACARON","ICECREAM","CHOCOLATE"] },
+    { id:"snacks", name:"SNACKS", icon:"pizza", words:["PIZZA","PASTA","TACO","NOODLE","BURGER","DONUT","COOKIE","CHEESE","BANANA","MANGO","WAFFLE","SUSHI","POPCORN","PICKLE","NACHOS","PRETZEL"] },
+    { id:"fruits", name:"FRUITS", c:"#8be37a", icon:"apple", words:["APPLE","BANANA","MANGO","CHERRY","GRAPE","LEMON","ORANGE","PEACH","PEAR","KIWI","PAPAYA","MELON","PLUM","COCONUT","PINEAPPLE","STRAWBERRY"] },
+    { id:"sweets", name:"SWEETS", c:"#ff8fa3", icon:"cupcake", words:["CAKE","COOKIE","DONUT","BROWNIE","PUDDING","CUPCAKE","MUFFIN","CANDY","WAFFLE","PANCAKE","CHURRO","FUDGE","TART","MACARON","ICECREAM","CHOCOLATE"] },
   ]},
 ];
 // flat list of every flavor; "label" is the short name shown in game
@@ -742,7 +769,8 @@ const bestKey = (catId, d) => d === "medium" ? catId : catId + ":" + d;
 
 function drawIcon(cv, map, color){
   const g = cv.getContext("2d"); cv.width = 8; cv.height = 8;
-  const cols = { "#":color, "o":"#fff1c9", "x":"#5fd3b0" };
+  const cols = { "#":color, "o":"#fff1c9", "x":"#5fd3b0", "k":"#0a0f17", "w":"#ffffff", "r":"#e8553e", "y":"#ffd36e",
+                 "g":"#8be37a", "b":"#6fb7ff", "n":"#a0643a", "d":"#7a8699", "p":"#ff8fa3" };
   map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(cols[ch]){ g.fillStyle=cols[ch]; g.fillRect(x,y,1,1);} }));
 }
 
@@ -892,6 +920,7 @@ function renderCats(){
     });
   }
 }
+drawIcon($("#homeIcon"), ICONS.home, "#000");
 $("#pickBack").onclick = () => { beep(400); openGroup = null; renderCats(); };
 
 /* ---------- Puzzle generation ---------- */
