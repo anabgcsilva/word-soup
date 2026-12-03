@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
 <title>Ooh, Soup App!</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7360469716772971" crossorigin="anonymous" data-adbreak-test="on"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -412,7 +413,7 @@ const SUPABASE_KEY = "sb_publishable_f9ai1WDRxfux_LiN8H9I9A_djQxKged";
      ADS_TEST_MODE = true: Google shows test ads (no money, safe to tap).
    - When AdSense has approved your site, set ADS_TEST_MODE = false
      for real ads that earn money. */
-const ADSENSE_ID = "";
+const ADSENSE_ID = "ca-pub-7360469716772971";
 const ADS_TEST_MODE = true;
 /* ===================================================================== */
 
@@ -1041,10 +1042,13 @@ window.adsbygoogle = window.adsbygoogle || [];
 const adBreak = o => window.adsbygoogle.push(o), adConfig = adBreak;
 const realAds = /^ca-pub-\d{10,20}$/.test(ADSENSE_ID);
 if(realAds){
-  const sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous";
-  sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_ID;
-  if(ADS_TEST_MODE) sc.setAttribute("data-adbreak-test", "on");
-  document.head.appendChild(sc);
+  // the AdSense tag is also in <head> (Google checks for it); only add it here if it is missing
+  if(!document.querySelector('script[src*="adsbygoogle.js"]')){
+    const sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous";
+    sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_ID;
+    if(ADS_TEST_MODE) sc.setAttribute("data-adbreak-test", "on");
+    document.head.appendChild(sc);
+  }
   adConfig({ preloadAdBreaks:"on", sound: soundOn ? "on" : "off" });
 }
 let offerAction = null, adBusy = false;
@@ -1065,15 +1069,17 @@ const noVideoMsg = () => offer(T("novideo"), T("novideo_msg"), null);
 function rewarded(name, title, msg, yesLabel, onReward, onNone, asked){
   if(adBusy) return;
   if(!realAds){ asked ? practiceAd(onReward) : offer(title, msg, yesLabel, () => practiceAd(onReward)); return; }
-  adBusy = true; let offered = false;
+  adBusy = true; let offered = false, finished = false;
+  // ad blockers stop Google's script from loading: then nothing answers, so give up after 5 seconds
+  const guard = setTimeout(() => { if(!offered && !finished){ finished = true; adBusy = false; (onNone || noVideoMsg)(); } }, 5000);
   adBreak({
     type:"reward", name,
     beforeAd(){ pause(true); },
     afterAd(){ pause(false); },
-    beforeReward(showAdFn){ offered = true; adBusy = false; asked ? showAdFn() : offer(title, msg, yesLabel, () => showAdFn()); },
+    beforeReward(showAdFn){ clearTimeout(guard); if(finished) return; offered = true; adBusy = false; asked ? showAdFn() : offer(title, msg, yesLabel, () => showAdFn()); },
     adDismissed(){ pause(false); toast(T("noreward")); },
     adViewed(){ pause(false); onReward(); },
-    adBreakDone(){ adBusy = false; if(!offered) (onNone || noVideoMsg)(); }
+    adBreakDone(){ clearTimeout(guard); if(finished) return; finished = true; adBusy = false; if(!offered) (onNone || noVideoMsg)(); }
   });
 }
 $("#hintBtn").onclick = () => {
