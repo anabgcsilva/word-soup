@@ -231,6 +231,7 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
 .btn.adbtn{background:var(--mint);color:#000}
 .confetti{position:absolute;width:8px;height:8px;top:-10px;animation:fall 2.2s linear forwards}
 
+.langrow{margin-bottom:6px}.langrow .dbtn{flex:0 0 auto;padding-left:12px;padding-right:12px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 
@@ -247,14 +248,14 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
       <span class="floaty" style="left:65%;top:46%;animation-delay:.9s">P</span>
     </div>
     <h1 class="logo"><span class="ooh pop">OOH,</span><span class="name pop2">SOUP APP!</span></h1>
-    <p class="tagline">A bowl full of hidden words</p>
-    <button class="blink" id="startBtn" style="background:none;border:0;padding:8px">TAP TO START</button>
+    <p class="tagline" data-i18n="tagline">A bowl full of hidden words</p>
+    <button class="blink" id="startBtn" style="background:none;border:0;padding:8px" data-i18n="tap">TAP TO START</button>
   </section>
 
   <!-- LOADING -->
   <section class="screen" id="loading" hidden aria-label="Loading">
     <div class="rain" id="rain"></div>
-    <p class="loadtitle">COOKING<br>LETTERS...</p>
+    <p class="loadtitle" data-i18n="cooking">COOKING<br>LETTERS...</p>
     <div class="bar" id="bar"></div>
     <div class="pct" id="pct">0%</div>
     <p class="tip" id="tip"></p>
@@ -265,13 +266,14 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
     <div class="topbar">
       <span class="mini-logo">SOUP</span>
       <button class="coinpill" id="coinBtn" aria-label="Coins: watch a video for more"><i class="coin"></i><span class="coinval">0</span></button>
-      <button class="iconbtn" id="histBtn" aria-label="Your profile, ranking and best times">PROFILE</button>
+      <button class="iconbtn" id="histBtn" aria-label="Your profile, ranking and best times" data-i18n="profile">PROFILE</button>
+      <button class="iconbtn langbtn" id="langBtn" aria-label="Language / Idioma">EN</button>
       <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">SND ON</button>
     </div>
     <div class="diff" id="diff" role="group" aria-label="Difficulty"></div>
     <p class="dinfo" id="dinfo"></p>
     <div class="pickrow">
-      <button class="iconbtn" id="pickBack" hidden aria-label="All categories">&lt; ALL</button>
+      <button class="iconbtn" id="pickBack" hidden aria-label="All categories" data-i18n="all">&lt; ALL</button>
       <h2 class="pick" id="pickTitle">PICK A FLAVOR</h2>
     </div>
     <div class="catgrid" id="catgrid"></div>
@@ -280,46 +282,47 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
   <!-- LOGIN (only when Supabase is set up) -->
   <section class="screen" id="login" hidden aria-label="Who is playing">
     <div class="loginwrap">
-      <h2 class="pick">WELCOME TO<br>THE SOUP!</h2>
+      <div class="tabs ptabs langrow" id="langRow" role="group" aria-label="Language"><button class="dbtn" data-l="en">EN</button><button class="dbtn" data-l="pt">PT</button><button class="dbtn" data-l="es">ES</button></div>
+      <h2 class="pick" data-i18n="welcome">WELCOME TO<br>THE SOUP!</h2>
       <div class="tabs ptabs" id="ltabs" role="group" aria-label="Log in or sign up">
-        <button class="dbtn" data-p="in" aria-pressed="true">LOG IN</button>
-        <button class="dbtn" data-p="up" aria-pressed="false">SIGN UP</button>
+        <button class="dbtn" data-p="in" aria-pressed="true" data-i18n="login">LOG IN</button>
+        <button class="dbtn" data-p="up" aria-pressed="false" data-i18n="signup">SIGN UP</button>
       </div>
       <form class="pane" id="paneIn" novalidate>
-        <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="inEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
-        <label class="field"><span class="hlabel">PASSWORD</span><input class="tin" id="inPass" type="password" placeholder="********" autocomplete="current-password"></label>
-        <button class="btn primary" id="inBtn2" type="submit">LOG IN</button>
-        <button class="linkbtn" id="forgotBtn" type="button">FORGOT PASSWORD?</button>
+        <label class="field"><span class="hlabel" data-i18n="email">EMAIL</span><input class="tin" id="inEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
+        <label class="field"><span class="hlabel" data-i18n="password">PASSWORD</span><input class="tin" id="inPass" type="password" placeholder="********" autocomplete="current-password"></label>
+        <button class="btn primary" id="inBtn2" type="submit" data-i18n="login">LOG IN</button>
+        <button class="linkbtn" id="forgotBtn" type="button" data-i18n="forgot">FORGOT PASSWORD?</button>
       </form>
       <form class="pane" id="paneUp" hidden novalidate>
-        <label class="field"><span class="hlabel">NICKNAME</span><input class="tin up" id="lname" maxlength="12" placeholder="YOUR NAME" autocomplete="nickname" spellcheck="false"></label>
-        <label class="field"><span class="hlabel">EMAIL</span><input class="tin" id="upEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
-        <label class="field"><span class="hlabel">PASSWORD (8+ LETTERS)</span><input class="tin" id="upPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
-        <button class="btn primary" id="upBtn" type="submit">CREATE ACCOUNT</button>
+        <label class="field"><span class="hlabel" data-i18n="nickname">NICKNAME</span><input class="tin up" id="lname" maxlength="12" placeholder="YOUR NAME" data-i18n-ph="yourname" autocomplete="nickname" spellcheck="false"></label>
+        <label class="field"><span class="hlabel" data-i18n="email">EMAIL</span><input class="tin" id="upEmail" type="email" placeholder="you@email.com" autocomplete="email" spellcheck="false"></label>
+        <label class="field"><span class="hlabel" data-i18n="pass8">PASSWORD (8+ LETTERS)</span><input class="tin" id="upPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
+        <button class="btn primary" id="upBtn" type="submit" data-i18n="create">CREATE ACCOUNT</button>
       </form>
       <form class="pane" id="paneReset" hidden novalidate>
-        <p class="lsub">Choose a new password for your account.</p>
-        <label class="field"><span class="hlabel">NEW PASSWORD (8+ LETTERS)</span><input class="tin" id="newPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
-        <button class="btn primary" id="resetBtn" type="submit">SAVE PASSWORD</button>
+        <p class="lsub" data-i18n="choosenew">Choose a new password for your account.</p>
+        <label class="field"><span class="hlabel" data-i18n="newpass8">NEW PASSWORD (8+ LETTERS)</span><input class="tin" id="newPass" type="password" placeholder="********" autocomplete="new-password" minlength="8"></label>
+        <button class="btn primary" id="resetBtn" type="submit" data-i18n="savepass">SAVE PASSWORD</button>
       </form>
       <p class="lmsg" id="lmsg" role="status"></p>
-      <p class="or" id="guestOr">or just play, no account needed</p>
-      <button class="btn" id="guestBtn">PLAY AS GUEST</button>
-      <button class="linkbtn" id="offlineBtn">PLAY OFFLINE</button>
-      <a class="linkbtn" href="privacy.html">PRIVACY</a>
+      <p class="or" id="guestOr" data-i18n="orjust">or just play, no account needed</p>
+      <button class="btn" id="guestBtn" data-i18n="guest">PLAY AS GUEST</button>
+      <button class="linkbtn" id="offlineBtn" data-i18n="offline">PLAY OFFLINE</button>
+      <a class="linkbtn" href="privacy.html" data-i18n="privacy">PRIVACY</a>
     </div>
   </section>
 
   <!-- HISTORY -->
   <section class="screen" id="hist" hidden aria-label="Player history">
     <div class="ghead">
-      <button class="iconbtn" id="histBack" aria-label="Back to categories">&lt; BACK</button>
-      <div class="gtitle">PROFILE</div>
+      <button class="iconbtn" id="histBack" aria-label="Back to categories" data-i18n="back">&lt; BACK</button>
+      <div class="gtitle" data-i18n="profile">PROFILE</div>
     </div>
     <div class="acct" id="acct" hidden></div>
     <div class="tabs" id="tabs" role="group" aria-label="Whose stats" hidden>
-      <button class="dbtn" data-t="me" aria-pressed="true">MY PROFILE</button>
-      <button class="dbtn" data-t="all" aria-pressed="false">EVERYONE</button>
+      <button class="dbtn" data-t="me" aria-pressed="true" data-i18n="myprofile">MY PROFILE</button>
+      <button class="dbtn" data-t="all" aria-pressed="false" data-i18n="everyone">EVERYONE</button>
     </div>
     <div class="hscroll" id="paneMe">
       <div class="pcard">
@@ -327,45 +330,45 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
         <div class="ptype" id="pcardType"></div>
         <div class="tiles" id="ptiles"></div>
       </div>
-      <label class="namerow"><span class="hlabel" style="margin:0">NICKNAME</span><input class="tin up" id="pname" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"></label>
+      <label class="namerow"><span class="hlabel" style="margin:0" data-i18n="nickname">NICKNAME</span><input class="tin up" id="pname" maxlength="12" placeholder="YOUR NAME" data-i18n-ph="yourname" autocomplete="off" spellcheck="false"></label>
       <div class="tiles" id="tiles"></div>
-      <div><p class="hlabel">BEST TIMES</p><table class="btable" id="btable"></table></div>
-      <div><p class="hlabel">RECENT GAMES</p><div class="hlist" id="hlist"></div></div>
+      <div><p class="hlabel" data-i18n="besttimes">BEST TIMES</p><table class="btable" id="btable"></table></div>
+      <div><p class="hlabel" data-i18n="recent">RECENT GAMES</p><div class="hlist" id="hlist"></div></div>
       <button class="btn danger" id="clearBtn">CLEAR HISTORY</button>
-      <button class="btn danger" id="delAcct" hidden>DELETE MY ACCOUNT</button>
-      <a class="linkbtn" href="privacy.html">PRIVACY</a>
+      <button class="btn danger" id="delAcct" hidden data-i18n="delacct">DELETE MY ACCOUNT</button>
+      <a class="linkbtn" href="privacy.html" data-i18n="privacy">PRIVACY</a>
     </div>
     <div class="hscroll" id="paneAll" hidden>
-      <div><p class="hlabel">TOP PLAYERS</p><table class="btable" id="topTable"></table></div>
+      <div><p class="hlabel" data-i18n="topplayers">TOP PLAYERS</p><table class="btable" id="topTable"></table></div>
       <div><p class="hlabel" id="fastLabel">FASTEST BOWLS</p><table class="btable" id="fastTable"></table></div>
-      <div><p class="hlabel">LATEST GAMES</p><div class="hlist" id="allList"></div></div>
+      <div><p class="hlabel" data-i18n="latest">LATEST GAMES</p><div class="hlist" id="allList"></div></div>
     </div>
   </section>
 
   <!-- GAME -->
   <section class="screen" id="game" hidden aria-label="Game">
     <div class="ghead">
-      <button class="iconbtn" id="backBtn" aria-label="Back to categories">&lt; BACK</button>
+      <button class="iconbtn" id="backBtn" aria-label="Back to categories" data-i18n="back">&lt; BACK</button>
       <div class="gtitle" id="gtitle"></div>
     </div>
-    <div class="stats"><span>FOUND <b id="foundCt">0/8</b></span><span>TIME <b id="timer">0:00</b></span></div>
+    <div class="stats"><span><span data-i18n="found">FOUND</span> <b id="foundCt">0/8</b></span><span><span data-i18n="time">TIME</span> <b id="timer">0:00</b></span></div>
     <div class="gridbox" id="gridbox"><div class="grid" id="grid"></div></div>
     <div class="words" id="words"></div>
     <div class="gfoot">
-      <button class="btn" id="hintBtn">AD HINT</button>
-      <button class="btn primary" id="newBtn">NEW BOWL</button>
+      <button class="btn" id="hintBtn" data-i18n="adhint">AD HINT</button>
+      <button class="btn primary" id="newBtn" data-i18n="newbowl">NEW BOWL</button>
     </div>
     <div class="win" id="win" hidden>
       <div class="wincard">
-        <h3>SOUP'S<br>DONE!</h3>
+        <h3 data-i18n="done">SOUP'S<br>DONE!</h3>
         <p id="winMsg">You found every word.</p>
         <div class="big" id="winTime"></div>
         <div class="wincoins"><i class="coin"></i><span id="winCoins">+0 COINS</span></div>
         <div class="rank" id="winRank"></div>
-        <button class="btn adbtn" id="winDouble">WATCH AD: x2 COINS</button>
+        <button class="btn adbtn" id="winDouble" data-i18n="x2">WATCH AD: x2 COINS</button>
         <div class="row">
-          <button class="btn" id="winCats">MENU</button>
-          <button class="btn primary" id="winAgain">AGAIN</button>
+          <button class="btn" id="winCats" data-i18n="menu">MENU</button>
+          <button class="btn primary" id="winAgain" data-i18n="again">AGAIN</button>
         </div>
       </div>
     </div>
@@ -384,9 +387,9 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
     </div>
     <div class="adscreen" id="practiceAd" hidden aria-label="Practice ad">
       <div class="adtop"><span><span class="adtag">AD</span><span id="adCount">Reward in 5</span></span><button class="adclose" id="adClose">Close</button></div>
-      <div class="advideo"><div class="adbrand">NOODLE&nbsp;CO.</div><p>Practice ad. Real video ads from Google appear here once AdSense is set up.</p></div>
+      <div class="advideo"><div class="adbrand">NOODLE&nbsp;CO.</div><p data-i18n="practice">Practice ad. Real video ads from Google appear here once AdSense is set up.</p></div>
       <div class="adbar"><i id="adProg"></i></div>
-      <div class="adfoot"><span id="adFoot">Watch to the end to get your reward</span></div>
+      <div class="adfoot"><span id="adFoot" data-i18n="watchend">Watch to the end to get your reward</span></div>
     </div>
 
 </div>
@@ -420,9 +423,205 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 
+/* ---------- Languages: English, Portuguese (Portugal), Spanish ----------
+   Every text on screen comes from STR. {x} is filled in by the game.
+   To fix a translation, change it here. */
+const LANGS = ["en","pt","es"];
+const navLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+let lang = LANGS.includes(store.get("soup-lang")) ? store.get("soup-lang") : (navLang.startsWith("pt") ? "pt" : navLang.startsWith("es") ? "es" : "en");
+const STR = {
+en:{
+  tagline:"A bowl full of hidden words", tap:"TAP TO START", cooking:"COOKING\nLETTERS...", profile:"PROFILE", pick:"PICK A FLAVOR", all:"< ALL",
+  welcome:"WELCOME TO\nTHE SOUP!", login:"LOG IN", signup:"SIGN UP", email:"EMAIL", password:"PASSWORD", forgot:"FORGOT PASSWORD?",
+  nickname:"NICKNAME", yourname:"YOUR NAME", pass8:"PASSWORD (8+ LETTERS)", create:"CREATE ACCOUNT", choosenew:"Choose a new password for your account.",
+  newpass8:"NEW PASSWORD (8+ LETTERS)", savepass:"SAVE PASSWORD", orjust:"or just play, no account needed", guest:"PLAY AS GUEST", offline:"PLAY OFFLINE", privacy:"PRIVACY",
+  back:"< BACK", myprofile:"MY PROFILE", everyone:"EVERYONE", besttimes:"BEST TIMES", recent:"RECENT GAMES", clear:"CLEAR HISTORY", clearmine:"CLEAR MY HISTORY", delacct:"DELETE MY ACCOUNT",
+  topplayers:"TOP PLAYERS", fastest_bowls:"FASTEST BOWLS", latest:"LATEST GAMES", found:"FOUND", time:"TIME", adhint:"AD HINT", newbowl:"NEW BOWL",
+  done:"SOUP'S\nDONE!", x2:"WATCH AD: x2 COINS", menu:"MENU", again:"AGAIN", nothanks:"NO THANKS", watch:"WATCH", ok:"OK",
+  practice:"Practice ad. Real video ads from Google appear here once AdSense is set up.", watchend:"Watch to the end to get your reward",
+  rewardin:"Reward in {n}", rewarded:"Reward earned", close:"Close", sndon:"SND ON", sndoff:"SND OFF",
+  tips:["Stirring the alphabet...","Words hide across, down and diagonal.","Drag across letters, or tap the first and last.","Stuck? Hints show the first letter.","Adding a pinch of vowels...","HARD mode hides words backwards, plus fake leftovers!"],
+  easy:"EASY", medium:"MEDIUM", hard:"HARD",
+  info_easy:"8x8 bowl · 6 words · across & down", info_medium:"11x11 bowl · 8 words · + diagonals", info_hard:"15x15 bowl · 15 words · backwards + decoys!",
+  general:"GENERAL", n_flavors:"{n} flavors", n_words:"{n} words", locked:"LOCKED", best:"BEST {t}",
+  yums:["YUM!","TASTY!","SLURP!","NICE!","DELISH!"], sec:"+{n} SEC", hint:"HINT!",
+  freehint:"FREE HINT?", freehint_msg:"Watch a short video and we'll light up the first letter of a word.",
+  novideo:"NO VIDEO", novideo_msg:"No video is available right now. Try again in a little while.", novideo_hint:"No video available right now. Take the hint anyway for +{n} seconds?",
+  noreward:"NO REWARD", oops:"OOPS", plus_coins:"+{n} COINS", morecoins:"MORE COINS", morecoins_msg:"You have {have} coins. Watch a short video for +{n} coins.", watch_n:"WATCH +{n}",
+  unlock_q:"UNLOCK?", unlock:"UNLOCK", unlock_msg:"{name} costs {price} coins. You have {have}.", needcoins:"NEED COINS",
+  needcoins_msg:"{name} costs {price} coins. You have {have}. Win games or watch a video to get more.", unlocked:"UNLOCKED!",
+  double_q:"DOUBLE COINS?", double_msg:"Watch a short video to get +{n} more coins.",
+  welldone:"Well done, {who}! ", allfound:"All {n} {cat} words found on {d}.", time_t:"TIME {t}", newbest:"NEW BEST",
+  saving:"SAVING...", savedlater:"SAVED ON THIS DEVICE. WILL UPLOAD LATER.", rank:"RANK #{r} OF {n} PLAYED", savedboard:"SAVED TO THE LEADERBOARD",
+  e_anon:"Guest play is switched off in Supabase (see the setup guide).", e_rate:"Too many emails just now. Wait a minute and try again.",
+  e_login:"Wrong email or password.", e_confirm:"Please confirm your email first. Check your inbox.", e_exists:"That email already has an account. Log in instead.",
+  e_short:"Password needs at least 8 letters or numbers.", e_net:"Can't reach the server. Check your internet.",
+  m_nickguest:"Pick a nickname, then tap PLAY AS GUEST again.", m_table:"Setting the table...", m_bademail:"That email doesn't look right.", m_typepass:"Type your password.",
+  m_loggingin:"Logging in...", m_picknick:"Pick a nickname.", m_creating:"Creating your account...", m_almost:"Almost there! We sent you an email. Tap the link in it to confirm, then log in.",
+  m_typeemail:"Type your email above, then tap FORGOT PASSWORD.", m_sending:"Sending...", m_inbox:"Check your inbox for a link to choose a new password.", m_saving:"Saving...",
+  passsaved:"PASSWORD SAVED", m_deleted:"Your account and games were deleted.",
+  today:"Today", yesterday:"Yesterday", w_words:"{n} words", w_hint:"{n} hint", w_hints:"{n} hints",
+  playingas:"Playing as", guestword:"guest", signout:"SIGN OUT", playingoff:"Playing offline", signin:"SIGN IN", sureguest:"SURE? GUEST LOST",
+  t_games:"games", t_words:"words", t_played:"played", flavor:"FLAVOR", nogames_me:"No games yet. Finish a bowl and it will show up here.",
+  ondevice:"Saved on this device", guestplayer:"Guest player", emailacct:"Email account", t_coins:"coins", t_ranking:"ranking", t_fastest:"fastest",
+  stirring:"Stirring everyone's bowls...", cantload:"Couldn't load: {e}", player:"PLAYER", games:"GAMES", words:"WORDS", nobody:"Nobody yet. Be the first!",
+  fastest_d:"FASTEST BOWLS · {d}", timecol:"TIME", nogames_d:"No {d} games yet.", nogames:"No games yet.",
+  tapclear:"TAP AGAIN TO CLEAR", cantclear:"COULDN'T CLEAR", tapdelete:"TAP AGAIN: DELETE FOREVER", deleting:"DELETING...", cantdelete:"COULDN'T DELETE", language:"LANGUAGE"
+},
+pt:{
+  tagline:"Uma tigela cheia de palavras escondidas", tap:"TOCA PARA COMEÇAR", cooking:"A COZINHAR\nLETRAS...", profile:"PERFIL", pick:"ESCOLHE UM SABOR", all:"< TODOS",
+  welcome:"BEM-VINDO\nÀ SOPA!", login:"ENTRAR", signup:"REGISTAR", email:"EMAIL", password:"PALAVRA-PASSE", forgot:"ESQUECESTE A PALAVRA-PASSE?",
+  nickname:"ALCUNHA", yourname:"O TEU NOME", pass8:"PALAVRA-PASSE (8+ CARACTERES)", create:"CRIAR CONTA", choosenew:"Escolhe uma nova palavra-passe para a tua conta.",
+  newpass8:"NOVA PALAVRA-PASSE (8+ CARACTERES)", savepass:"GUARDAR PALAVRA-PASSE", orjust:"ou joga já, sem conta", guest:"JOGAR COMO CONVIDADO", offline:"JOGAR OFFLINE", privacy:"PRIVACIDADE",
+  back:"< VOLTAR", myprofile:"O MEU PERFIL", everyone:"TODOS", besttimes:"MELHORES TEMPOS", recent:"JOGOS RECENTES", clear:"APAGAR HISTÓRICO", clearmine:"APAGAR O MEU HISTÓRICO", delacct:"APAGAR A MINHA CONTA",
+  topplayers:"MELHORES JOGADORES", fastest_bowls:"TIGELAS MAIS RÁPIDAS", latest:"ÚLTIMOS JOGOS", found:"ACHADAS", time:"TEMPO", adhint:"DICA (VÍDEO)", newbowl:"NOVA TIGELA",
+  done:"SOPA\nPRONTA!", x2:"VER VÍDEO: x2 MOEDAS", menu:"MENU", again:"OUTRA VEZ", nothanks:"NÃO, OBRIGADO", watch:"VER", ok:"OK",
+  practice:"Anúncio de treino. Os vídeos reais da Google aparecem aqui quando o AdSense estiver ativo.", watchend:"Vê até ao fim para ganhar o prémio",
+  rewardin:"Prémio em {n}", rewarded:"Prémio ganho", close:"Fechar", sndon:"SOM ON", sndoff:"SOM OFF",
+  tips:["A mexer o alfabeto...","As palavras escondem-se na horizontal, vertical e diagonal.","Arrasta pelas letras, ou toca na primeira e na última.","Encravado? As dicas mostram a primeira letra.","A juntar uma pitada de vogais...","No DIFÍCIL há palavras ao contrário e restos falsos!"],
+  easy:"FÁCIL", medium:"MÉDIO", hard:"DIFÍCIL",
+  info_easy:"tigela 8x8 · 6 palavras · horizontal e vertical", info_medium:"tigela 11x11 · 8 palavras · + diagonais", info_hard:"15x15 · 15 palavras · ao contrário + iscos!",
+  general:"GERAL", n_flavors:"{n} sabores", n_words:"{n} palavras", locked:"BLOQUEADO", best:"RECORDE {t}",
+  yums:["QUE BOM!","DELÍCIA!","SLURP!","BOA!","HUMM!"], sec:"+{n} SEG", hint:"DICA!",
+  freehint:"DICA GRÁTIS?", freehint_msg:"Vê um vídeo curto e acendemos a primeira letra de uma palavra.",
+  novideo:"SEM VÍDEO", novideo_msg:"Não há vídeos de momento. Tenta daqui a pouco.", novideo_hint:"Não há vídeos de momento. Queres a dica na mesma por +{n} segundos?",
+  noreward:"SEM PRÉMIO", oops:"UPS", plus_coins:"+{n} MOEDAS", morecoins:"MAIS MOEDAS", morecoins_msg:"Tens {have} moedas. Vê um vídeo curto e ganha +{n} moedas.", watch_n:"VER +{n}",
+  unlock_q:"DESBLOQUEAR?", unlock:"DESBLOQUEAR", unlock_msg:"{name} custa {price} moedas. Tens {have}.", needcoins:"FALTAM MOEDAS",
+  needcoins_msg:"{name} custa {price} moedas. Tens {have}. Ganha jogos ou vê um vídeo para teres mais.", unlocked:"DESBLOQUEADO!",
+  double_q:"DOBRAR MOEDAS?", double_msg:"Vê um vídeo curto e ganha mais +{n} moedas.",
+  welldone:"Muito bem, {who}! ", allfound:"Encontraste as {n} palavras de {cat} no modo {d}.", time_t:"TEMPO {t}", newbest:"NOVO RECORDE",
+  saving:"A GUARDAR...", savedlater:"GUARDADO NESTE APARELHO. SOBE MAIS TARDE.", rank:"POSIÇÃO #{r} DE {n} JOGOS", savedboard:"GUARDADO NA CLASSIFICAÇÃO",
+  e_anon:"O modo convidado está desligado no Supabase (vê o guia).", e_rate:"Demasiados emails agora. Espera um minuto e tenta outra vez.",
+  e_login:"Email ou palavra-passe errados.", e_confirm:"Confirma primeiro o teu email. Vê a tua caixa de entrada.", e_exists:"Esse email já tem conta. Entra em vez disso.",
+  e_short:"A palavra-passe precisa de pelo menos 8 letras ou números.", e_net:"Sem ligação ao servidor. Verifica a internet.",
+  m_nickguest:"Escolhe uma alcunha e toca outra vez em JOGAR COMO CONVIDADO.", m_table:"A pôr a mesa...", m_bademail:"Esse email não parece certo.", m_typepass:"Escreve a tua palavra-passe.",
+  m_loggingin:"A entrar...", m_picknick:"Escolhe uma alcunha.", m_creating:"A criar a tua conta...", m_almost:"Quase! Enviámos-te um email. Toca no link para confirmar e depois entra.",
+  m_typeemail:"Escreve o teu email acima e toca em ESQUECESTE A PALAVRA-PASSE.", m_sending:"A enviar...", m_inbox:"Vê a tua caixa de entrada: enviámos um link para escolheres uma nova palavra-passe.", m_saving:"A guardar...",
+  passsaved:"PALAVRA-PASSE GUARDADA", m_deleted:"A tua conta e os teus jogos foram apagados.",
+  today:"Hoje", yesterday:"Ontem", w_words:"{n} palavras", w_hint:"{n} dica", w_hints:"{n} dicas",
+  playingas:"A jogar como", guestword:"convidado", signout:"SAIR", playingoff:"A jogar offline", signin:"ENTRAR", sureguest:"CERTEZA? PERDES O CONVIDADO",
+  t_games:"jogos", t_words:"palavras", t_played:"jogado", flavor:"SABOR", nogames_me:"Ainda não há jogos. Acaba uma tigela e aparece aqui.",
+  ondevice:"Guardado neste aparelho", guestplayer:"Jogador convidado", emailacct:"Conta de email", t_coins:"moedas", t_ranking:"ranking", t_fastest:"mais rápido",
+  stirring:"A mexer as tigelas de todos...", cantload:"Não deu para carregar: {e}", player:"JOGADOR", games:"JOGOS", words:"PALAVRAS", nobody:"Ainda ninguém. Sê o primeiro!",
+  fastest_d:"MAIS RÁPIDAS · {d}", timecol:"TEMPO", nogames_d:"Ainda não há jogos no {d}.", nogames:"Ainda não há jogos.",
+  tapclear:"TOCA OUTRA VEZ PARA APAGAR", cantclear:"NÃO DEU PARA APAGAR", tapdelete:"TOCA OUTRA VEZ: APAGAR PARA SEMPRE", deleting:"A APAGAR...", cantdelete:"NÃO DEU PARA APAGAR", language:"IDIOMA"
+},
+es:{
+  tagline:"Un tazón lleno de palabras escondidas", tap:"TOCA PARA EMPEZAR", cooking:"COCINANDO\nLETRAS...", profile:"PERFIL", pick:"ELIGE UN SABOR", all:"< TODOS",
+  welcome:"¡BIENVENIDO\nA LA SOPA!", login:"ENTRAR", signup:"REGISTRARSE", email:"CORREO", password:"CONTRASEÑA", forgot:"¿OLVIDASTE LA CONTRASEÑA?",
+  nickname:"APODO", yourname:"TU NOMBRE", pass8:"CONTRASEÑA (8+ CARACTERES)", create:"CREAR CUENTA", choosenew:"Elige una nueva contraseña para tu cuenta.",
+  newpass8:"NUEVA CONTRASEÑA (8+ CARACTERES)", savepass:"GUARDAR CONTRASEÑA", orjust:"o juega ya, sin cuenta", guest:"JUGAR COMO INVITADO", offline:"JUGAR SIN CONEXIÓN", privacy:"PRIVACIDAD",
+  back:"< VOLVER", myprofile:"MI PERFIL", everyone:"TODOS", besttimes:"MEJORES TIEMPOS", recent:"PARTIDAS RECIENTES", clear:"BORRAR HISTORIAL", clearmine:"BORRAR MI HISTORIAL", delacct:"ELIMINAR MI CUENTA",
+  topplayers:"MEJORES JUGADORES", fastest_bowls:"TAZONES MÁS RÁPIDOS", latest:"ÚLTIMAS PARTIDAS", found:"HALLADAS", time:"TIEMPO", adhint:"PISTA (VÍDEO)", newbowl:"NUEVO TAZÓN",
+  done:"¡SOPA\nLISTA!", x2:"VER VÍDEO: x2 MONEDAS", menu:"MENÚ", again:"OTRA VEZ", nothanks:"NO, GRACIAS", watch:"VER", ok:"OK",
+  practice:"Anuncio de prueba. Los vídeos reales de Google aparecerán aquí cuando AdSense esté activo.", watchend:"Míralo hasta el final para ganar el premio",
+  rewardin:"Premio en {n}", rewarded:"Premio ganado", close:"Cerrar", sndon:"SON ON", sndoff:"SON OFF",
+  tips:["Removiendo el alfabeto...","Las palabras se esconden en horizontal, vertical y diagonal.","Arrastra por las letras, o toca la primera y la última.","¿Atascado? Las pistas muestran la primera letra.","Añadiendo una pizca de vocales...","¡En DIFÍCIL hay palabras al revés y restos falsos!"],
+  easy:"FÁCIL", medium:"MEDIO", hard:"DIFÍCIL",
+  info_easy:"tazón 8x8 · 6 palabras · horizontal y vertical", info_medium:"tazón 11x11 · 8 palabras · + diagonales", info_hard:"15x15 · 15 palabras · ¡al revés + señuelos!",
+  general:"GENERAL", n_flavors:"{n} sabores", n_words:"{n} palabras", locked:"BLOQUEADO", best:"RÉCORD {t}",
+  yums:["¡RICO!","¡SABROSO!","¡SLURP!","¡BIEN!","¡DELICIA!"], sec:"+{n} SEG", hint:"¡PISTA!",
+  freehint:"¿PISTA GRATIS?", freehint_msg:"Mira un vídeo corto y te iluminamos la primera letra de una palabra.",
+  novideo:"SIN VÍDEO", novideo_msg:"No hay vídeos ahora mismo. Inténtalo dentro de un rato.", novideo_hint:"No hay vídeos ahora mismo. ¿Quieres la pista igualmente por +{n} segundos?",
+  noreward:"SIN PREMIO", oops:"UPS", plus_coins:"+{n} MONEDAS", morecoins:"MÁS MONEDAS", morecoins_msg:"Tienes {have} monedas. Mira un vídeo corto y gana +{n} monedas.", watch_n:"VER +{n}",
+  unlock_q:"¿DESBLOQUEAR?", unlock:"DESBLOQUEAR", unlock_msg:"{name} cuesta {price} monedas. Tienes {have}.", needcoins:"FALTAN MONEDAS",
+  needcoins_msg:"{name} cuesta {price} monedas. Tienes {have}. Gana partidas o mira un vídeo para conseguir más.", unlocked:"¡DESBLOQUEADO!",
+  double_q:"¿DOBLAR MONEDAS?", double_msg:"Mira un vídeo corto y gana +{n} monedas más.",
+  welldone:"¡Muy bien, {who}! ", allfound:"Encontraste las {n} palabras de {cat} en modo {d}.", time_t:"TIEMPO {t}", newbest:"NUEVO RÉCORD",
+  saving:"GUARDANDO...", savedlater:"GUARDADO EN ESTE DISPOSITIVO. SE SUBIRÁ MÁS TARDE.", rank:"PUESTO #{r} DE {n} PARTIDAS", savedboard:"GUARDADO EN LA CLASIFICACIÓN",
+  e_anon:"El modo invitado está desactivado en Supabase (mira la guía).", e_rate:"Demasiados correos ahora. Espera un minuto y vuelve a intentarlo.",
+  e_login:"Correo o contraseña incorrectos.", e_confirm:"Primero confirma tu correo. Revisa tu bandeja de entrada.", e_exists:"Ese correo ya tiene cuenta. Mejor entra.",
+  e_short:"La contraseña necesita al menos 8 letras o números.", e_net:"No se puede conectar con el servidor. Revisa tu internet.",
+  m_nickguest:"Elige un apodo y vuelve a tocar JUGAR COMO INVITADO.", m_table:"Poniendo la mesa...", m_bademail:"Ese correo no parece correcto.", m_typepass:"Escribe tu contraseña.",
+  m_loggingin:"Entrando...", m_picknick:"Elige un apodo.", m_creating:"Creando tu cuenta...", m_almost:"¡Casi! Te enviamos un correo. Toca el enlace para confirmar y luego entra.",
+  m_typeemail:"Escribe tu correo arriba y toca ¿OLVIDASTE LA CONTRASEÑA?", m_sending:"Enviando...", m_inbox:"Revisa tu bandeja de entrada: te enviamos un enlace para elegir una nueva contraseña.", m_saving:"Guardando...",
+  passsaved:"CONTRASEÑA GUARDADA", m_deleted:"Tu cuenta y tus partidas se han eliminado.",
+  today:"Hoy", yesterday:"Ayer", w_words:"{n} palabras", w_hint:"{n} pista", w_hints:"{n} pistas",
+  playingas:"Jugando como", guestword:"invitado", signout:"SALIR", playingoff:"Jugando sin conexión", signin:"ENTRAR", sureguest:"¿SEGURO? SE PIERDE EL INVITADO",
+  t_games:"partidas", t_words:"palabras", t_played:"jugado", flavor:"SABOR", nogames_me:"Aún no hay partidas. Termina un tazón y aparecerá aquí.",
+  ondevice:"Guardado en este dispositivo", guestplayer:"Jugador invitado", emailacct:"Cuenta de correo", t_coins:"monedas", t_ranking:"ranking", t_fastest:"más rápido",
+  stirring:"Removiendo los tazones de todos...", cantload:"No se pudo cargar: {e}", player:"JUGADOR", games:"PARTIDAS", words:"PALABRAS", nobody:"Nadie todavía. ¡Sé el primero!",
+  fastest_d:"MÁS RÁPIDOS · {d}", timecol:"TIEMPO", nogames_d:"Aún no hay partidas en {d}.", nogames:"Aún no hay partidas.",
+  tapclear:"TOCA OTRA VEZ PARA BORRAR", cantclear:"NO SE PUDO BORRAR", tapdelete:"TOCA OTRA VEZ: BORRAR PARA SIEMPRE", deleting:"BORRANDO...", cantdelete:"NO SE PUDO BORRAR", language:"IDIOMA"
+}};
+const T = (k, v) => { const s = STR[lang][k] ?? STR.en[k] ?? k; return typeof s === "string" && v ? s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "") : s; };
+// names of the main categories and flavors (English is in GROUPS below)
+const GNAMES = {
+  pt:{ animals:"ANIMAIS", movies:"FILMES", series:"SÉRIES", sports:"DESPORTO", music:"MÚSICA", world:"MUNDO", food:"COMIDA" },
+  es:{ animals:"ANIMALES", movies:"PELÍCULAS", series:"SERIES", sports:"DEPORTES", music:"MÚSICA", world:"MUNDO", food:"COMIDA" } };
+const SNAMES = {
+  pt:{ ocean:"OCEANO", farm:"QUINTA", jungle:"SELVA", pets:"MASCOTES", hunger:"JOGOS DA FOME", animation:"ANIMAÇÃO", football:"FUTEBOL", olympics:"OLÍMPICOS",
+       instruments:"INSTRUMENTOS", genres:"GÉNEROS", countries:"PAÍSES", capitals:"CAPITAIS", space:"ESPAÇO", snacks:"PETISCOS", fruits:"FRUTAS", sweets:"DOCES" },
+  es:{ ocean:"OCÉANO", farm:"GRANJA", jungle:"SELVA", pets:"MASCOTAS", hunger:"JUEGOS DEL HAMBRE", animation:"ANIMACIÓN", football:"FÚTBOL", olympics:"OLIMPIADAS",
+       instruments:"INSTRUMENTOS", genres:"GÉNEROS", countries:"PAÍSES", capitals:"CAPITALES", space:"ESPACIO", snacks:"APERITIVOS", fruits:"FRUTAS", sweets:"DULCES" } };
+/* Word lists per language, by flavor id. Accents are removed for the grid (Ñ stays in Spanish).
+   A flavor missing here uses its English words. Keep at least 16 words per flavor. */
+const WORDS = {
+pt:{
+  animals:["LEAO","TIGRE","ZEBRA","GIRAFA","MACACO","PANDA","COALA","COELHO","TARTARUGA","PAPAGAIO","PINGUIM","ELEFANTE","GOLFINHO","RAPOSA","CORUJA","CAMELO","HIPOPOTAMO","PREGUICA","LOBO","CANGURU"],
+  ocean:["TUBARAO","BALEIA","CORAL","POLVO","CARANGUEJO","CAVALOMARINHO","ALFORRECA","ONDA","CONCHA","RECIFE","LULA","OSTRA","TARTARUGA","LAGOSTA","FOCA","ESTRELADOMAR"],
+  farm:["VACA","PORCO","CAVALO","OVELHA","CABRA","GALINHA","PATO","BURRO","GALO","PERU","LAMA","GANSO","TOURO","CORDEIRO","PONEI","TRATOR"],
+  jungle:["GORILA","LEOPARDO","CHITA","HIPOPOTAMO","RINOCERONTE","JAGUAR","TUCANO","PITAO","MACACO","HIENA","CROCODILO","CAMALEAO","PREGUICA","PAPAGAIO","TAPIR","ANACONDA"],
+  pets:["CAO","GATO","HAMSTER","PEIXINHO","PAPAGAIO","COELHO","TARTARUGA","CACHORRO","GATINHO","CANARIO","GERBO","LAGARTO","FURAO","RATO","TRELA","COLEIRA"],
+  movies:["TITANIC","AVATAR","TUBARAO","ROCKY","GREASE","MATRIX","ORIGEM","GLADIADOR","BARBIE","JOKER","DUNA","ALIEN","PSICO","PADRINHO","OPPENHEIMER","CASABLANCA"],
+  potter:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","VARINHA","FEITICO","POCAO","CORUJA","VASSOURA","SNITCH","QUIDDITCH","FEITICEIRO","DOBBY","CASTELO"],
+  hunger:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOLIO","DISTRITO","TRIBUTO","ARENA","CEIFA","MIMOGAIO","FLECHA","BAGAS","PATROCINADOR"],
+  animation:["SHREK","FROZEN","VAIANA","COCO","ENCANTO","CARROS","BAMBI","DUMBO","ALADINO","MULAN","ENTRELACADOS","RATATUI","ZOOTROPOLIS","MINIMOS","INDOMAVEL","PINOQUIO"],
+  starwars:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FORCA","DROIDE","EWOK","TATOOINE","SABREDELUZ","REY","FALCAO","IMPERIO","REBELDE"],
+  stranger:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","MUNDOINVERTIDO","DEMOGORGON","VECNA"],
+  sports:["FUTEBOL","TENIS","GOLFE","RAGUEBI","BOXE","ESQUI","HOQUEI","CRIQUE","SURF","KARATE","CICLISMO","BASEBOL","REMO","ESGRIMA","JUDO","VOLEIBOL"],
+  football:["GOLO","PENALTI","GUARDAREDES","AVANCADO","FORADEJOGO","CANTO","ARBITRO","ESTADIO","DRIBLE","CABECEAMENTO","CARRINHO","EXTREMO","CAPITAO","TROFEU","RELVADO","LIVRE"],
+  olympics:["MEDALHA","OURO","PRATA","BRONZE","TOCHA","PODIO","VELOCIDADE","MARATONA","BARREIRAS","DARDO","DISCO","TIROCOMARCO","SALTOS","ESTAFETA","GINASTA","NATACAO"],
+  music:["CANCAO","LETRA","REFRAO","MELODIA","RITMO","TEMPO","BANDA","CONCERTO","ALBUM","CANTOR","PALCO","VOLUME","BATIDA","HARMONIA","BIS","MICROFONE"],
+  instruments:["GUITARRA","PIANO","BATERIA","VIOLINO","FLAUTA","HARPA","TROMPETE","VIOLONCELO","BANJO","CAVAQUINHO","SAXOFONE","CLARINETE","TUBA","ORGAO","OBOE","PANDEIRETA"],
+  genres:["ROCK","POP","JAZZ","BLUES","DISCO","FUNK","REGGAE","HIPHOP","OPERA","PUNK","METAL","SOUL","FADO","SAMBA","KIZOMBA","TECHNO"],
+  countries:["BRASIL","PORTUGAL","FRANCA","JAPAO","EGITO","MEXICO","CANADA","ITALIA","ESPANHA","CHINA","INDIA","QUENIA","PERU","CHILE","GRECIA","NORUEGA"],
+  capitals:["LISBOA","PARIS","LONDRES","MADRID","ROMA","BERLIM","TOQUIO","CAIRO","OTAVA","LIMA","ATENAS","OSLO","DUBLIN","VIENA","BRASILIA","NAIROBI"],
+  space:["PLANETA","FOGUETAO","COMETA","GALAXIA","ORBITA","LUA","ESTRELA","EXTRATERRESTRE","ASTEROIDE","NEBULOSA","SATURNO","MARTE","COSMOS","METEORO","SOL","ECLIPSE"],
+  snacks:["PIZZA","MASSA","TACO","SOPA","HAMBURGUER","DONUT","BOLACHA","QUEIJO","TOSTA","PREGO","BIFANA","SUSHI","PIPOCAS","AZEITONAS","NACHOS","CROQUETE"],
+  fruits:["MACA","BANANA","MANGA","CEREJA","UVA","LIMAO","LARANJA","PESSEGO","PERA","KIWI","PAPAIA","MELAO","AMEIXA","COCO","ANANAS","MORANGO"],
+  sweets:["BOLO","BOLACHA","DONUT","BROWNIE","PUDIM","CUPCAKE","QUEQUE","REBUCADO","WAFFLE","PANQUECA","CHURRO","PASTELDENATA","TARTE","MACARON","GELADO","CHOCOLATE"],
+},
+es:{
+  animals:["LEON","TIGRE","CEBRA","JIRAFA","MONO","PANDA","KOALA","CONEJO","TORTUGA","LORO","PINGUINO","ELEFANTE","DELFIN","ZORRO","BUHO","CAMELLO","HIPOPOTAMO","PEREZOSO","LOBO","CANGURO"],
+  ocean:["TIBURON","BALLENA","CORAL","PULPO","CANGREJO","CABALLITODEMAR","MEDUSA","OLA","CONCHA","ARRECIFE","CALAMAR","OSTRA","TORTUGA","LANGOSTA","FOCA","ESTRELLADEMAR"],
+  farm:["VACA","CERDO","CABALLO","OVEJA","CABRA","GALLINA","PATO","BURRO","GALLO","PAVO","LLAMA","GANSO","TORO","CORDERO","PONI","TRACTOR"],
+  jungle:["GORILA","LEOPARDO","GUEPARDO","HIPOPOTAMO","RINOCERONTE","JAGUAR","TUCAN","PITON","MONO","HIENA","COCODRILO","CAMALEON","PEREZOSO","LORO","TAPIR","ANACONDA"],
+  pets:["PERRO","GATO","HAMSTER","PEZ","LORO","CONEJO","TORTUGA","CACHORRO","GATITO","CANARIO","JERBO","LAGARTO","HURON","RATON","CORREA","COLLAR"],
+  movies:["TITANIC","AVATAR","TIBURON","ROCKY","GREASE","MATRIX","ORIGEN","GLADIADOR","BARBIE","JOKER","DUNA","ALIEN","PSICOSIS","PADRINO","OPPENHEIMER","CASABLANCA"],
+  potter:["HARRY","HERMIONE","RON","HAGRID","DUMBLEDORE","HOGWARTS","VARITA","HECHIZO","POCION","LECHUZA","ESCOBA","SNITCH","QUIDDITCH","MAGO","DOBBY","CASTILLO"],
+  hunger:["KATNISS","PEETA","GALE","HAYMITCH","EFFIE","PRIM","PANEM","CAPITOLIO","DISTRITO","TRIBUTO","ARENA","COSECHA","SINSAJO","FLECHA","BAYAS","PATROCINADOR"],
+  animation:["SHREK","FROZEN","MOANA","COCO","ENCANTO","CARS","BAMBI","DUMBO","ALADDIN","MULAN","ENREDADOS","RATATOUILLE","ZOOTOPIA","MINIONS","VALIENTE","PINOCHO"],
+  starwars:["LUKE","LEIA","YODA","VADER","CHEWBACCA","JEDI","SITH","FUERZA","DROIDE","EWOK","TATOOINE","SABLEDELUZ","REY","HALCON","IMPERIO","REBELDE"],
+  stranger:["ELEVEN","MIKE","DUSTIN","LUCAS","WILL","MAX","STEVE","NANCY","HOPPER","JOYCE","ROBIN","EDDIE","HAWKINS","MUNDODELREVES","DEMOGORGON","VECNA"],
+  sports:["FUTBOL","TENIS","GOLF","RUGBY","BOXEO","ESQUI","HOCKEY","CRIQUET","SURF","KARATE","CICLISMO","BEISBOL","REMO","ESGRIMA","JUDO","VOLEIBOL"],
+  football:["GOL","PENALTI","PORTERO","DELANTERO","FUERADEJUEGO","CORNER","ARBITRO","ESTADIO","REGATE","CABEZAZO","ENTRADA","EXTREMO","CAPITAN","TROFEO","CAMPO","TIROLIBRE"],
+  olympics:["MEDALLA","ORO","PLATA","BRONCE","ANTORCHA","PODIO","VELOCIDAD","MARATON","VALLAS","JABALINA","DISCO","TIROCONARCO","SALTOS","RELEVOS","GIMNASTA","NATACION"],
+  music:["CANCION","LETRA","ESTRIBILLO","MELODIA","RITMO","TEMPO","BANDA","CONCIERTO","ALBUM","CANTANTE","ESCENARIO","VOLUMEN","COMPAS","ARMONIA","BIS","MICROFONO"],
+  instruments:["GUITARRA","PIANO","BATERIA","VIOLIN","FLAUTA","ARPA","TROMPETA","CHELO","BANJO","UKELELE","SAXOFON","CLARINETE","TUBA","ORGANO","OBOE","PANDERETA"],
+  genres:["ROCK","POP","JAZZ","BLUES","DISCO","FUNK","REGGAE","HIPHOP","OPERA","PUNK","METAL","SALSA","FLAMENCO","REGGAETON","TECNO","COUNTRY"],
+  countries:["BRASIL","PORTUGAL","FRANCIA","JAPON","EGIPTO","MEXICO","CANADA","ITALIA","ESPAÑA","CHINA","INDIA","KENIA","PERU","CHILE","GRECIA","NORUEGA"],
+  capitals:["LISBOA","PARIS","LONDRES","MADRID","ROMA","BERLIN","TOKIO","CAIRO","OTAWA","LIMA","ATENAS","OSLO","DUBLIN","VIENA","BRASILIA","NAIROBI"],
+  space:["PLANETA","COHETE","COMETA","GALAXIA","ORBITA","LUNA","ESTRELLA","EXTRATERRESTRE","ASTEROIDE","NEBULOSA","SATURNO","MARTE","COSMOS","METEORO","SOL","ECLIPSE"],
+  snacks:["PIZZA","PASTA","TACO","FIDEOS","HAMBURGUESA","ROSQUILLA","GALLETA","QUESO","TORTILLA","EMPANADA","GOFRE","SUSHI","PALOMITAS","ACEITUNAS","NACHOS","CROQUETA"],
+  fruits:["MANZANA","PLATANO","MANGO","CEREZA","UVA","LIMON","NARANJA","MELOCOTON","PERA","KIWI","PAPAYA","MELON","CIRUELA","COCO","PIÑA","FRESA"],
+  sweets:["TARTA","GALLETA","DONUT","BROWNIE","FLAN","CUPCAKE","MAGDALENA","CARAMELO","GOFRE","TORTITA","CHURRO","TURRON","PASTEL","MACARON","HELADO","CHOCOLATE"],
+}};
+const normWord = w => String(w).toUpperCase().replace(/Ñ/g, "\u0001").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\u0001/g, "Ñ").replace(/[^A-ZÑ]/g, "");
+// put the current language into every element marked data-i18n (text), data-i18n-ph (placeholder)
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = String(T(e.dataset.i18n)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g, "<br>"); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
+  document.querySelectorAll(".langbtn").forEach(b => b.textContent = lang.toUpperCase());
+  document.querySelectorAll("#langRow button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+}
+
+
 /* ---------- Categories: main groups, each with flavors (subcategories) inside ----------
    To add a flavor, copy one line inside "subs" and change id, name and words.
-   Keep the id unique. Words: CAPITALS, no spaces, 13 letters max. */
+   Keep the id unique. Words: CAPITALS, no spaces, 15 letters max, 16 words or more.
+   Portuguese and Spanish names and words are in GNAMES, SNAMES and WORDS above. */
 const ICONS = {
   paw:[".##..##.",".##..##.","........","##....##","##.##.##","..####..",".######.","..####.."], ocean:["........","...###..","#.#####.","######o#","#.######","...####.","....##..","........"], clap:["#o#o#o#o","o#o#o#o#","########","#......#","#.####.#","#......#","########","........"], wand:[".....o..","....ooo.",".....o..","....#...","...#....","..#.....",".#......","#......."], fire:["...#....","...##...","..###...","..####..",".##o##..",".#ooo##.",".#ooo#..","..###..."],
   tv:["..#..#..","...##...","########","#oooooo#","#oooooo#","#oooooo#","########",".#....#."], ball:["..####..",".#o##o#.","#oo##oo#","########","########","#oo##oo#",".#o##o#.","..####.."], note:["...#####","...#####","...#...#","...#...#",".###.###","########","####.###",".##...#."], globe:["..####..",".#xx#x#.","#xxx##x#","#x#xxx##","##xx#xx#","#x##xx##",".#xx#x#.","..####.."], rocket:["...##...","..####..","..#oo#..","..####..","..####..",".######.",".#.##.#.","...oo..."], snack:["..####..",".#o##o#.","########","oooooooo","########","xxxxxxxx",".######.","........"],
@@ -430,7 +629,7 @@ const ICONS = {
 const GROUPS = [
   { id:"animals", name:"ANIMALS", c:"#5fd3b0", icon:"paw", subs:[
     { id:"animals", name:"GENERAL", words:["LION","TIGER","ZEBRA","GIRAFFE","MONKEY","PANDA","KOALA","RABBIT","TURTLE","PARROT","PENGUIN","ELEPHANT","DOLPHIN","FOX","OWL","CAMEL","HIPPO","SLOTH","WOLF","KANGAROO"] },
-    { id:"ocean", name:"OCEAN", c:"#3fc4d6", icon:"ocean", words:["SHARK","WHALE","CORAL","OCTOPUS","CRAB","SEAHORSE","JELLYFISH","WAVE","SHELL","REEF","SQUID","OYSTER","TURTLE","LOBSTER"] },
+    { id:"ocean", name:"OCEAN", c:"#3fc4d6", icon:"ocean", words:["SHARK","WHALE","CORAL","OCTOPUS","CRAB","SEAHORSE","JELLYFISH","WAVE","SHELL","REEF","SQUID","OYSTER","TURTLE","LOBSTER","SEAL","STARFISH"] },
     { id:"farm", name:"FARM", c:"#ffd36e", words:["COW","PIG","HORSE","SHEEP","GOAT","CHICKEN","DUCK","DONKEY","ROOSTER","TURKEY","LLAMA","GOOSE","BULL","LAMB","PONY","TRACTOR"] },
     { id:"jungle", name:"JUNGLE", c:"#8be37a", words:["GORILLA","LEOPARD","CHEETAH","HIPPO","RHINO","JAGUAR","TOUCAN","PYTHON","MONKEY","HYENA","CROCODILE","CHAMELEON","SLOTH","PARROT","TAPIR","ANACONDA"] },
     { id:"pets", name:"PETS", c:"#ff8fa3", words:["DOG","CAT","HAMSTER","GOLDFISH","PARROT","RABBIT","TURTLE","PUPPY","KITTEN","CANARY","GERBIL","LIZARD","FERRET","MOUSE","LEASH","COLLAR"] },
@@ -460,17 +659,27 @@ const GROUPS = [
   { id:"world", name:"WORLD", c:"#7ad0ff", icon:"globe", subs:[
     { id:"countries", name:"COUNTRIES", words:["BRAZIL","PORTUGAL","FRANCE","JAPAN","EGYPT","MEXICO","CANADA","ITALY","SPAIN","CHINA","INDIA","KENYA","PERU","CHILE","GREECE","NORWAY"] },
     { id:"capitals", name:"CAPITALS", c:"#5fd3b0", words:["LISBON","PARIS","LONDON","MADRID","ROME","BERLIN","TOKYO","CAIRO","OTTAWA","LIMA","ATHENS","OSLO","DUBLIN","VIENNA","BRASILIA","NAIROBI"] },
-    { id:"space", name:"OUTER SPACE", c:"#6fb7ff", icon:"rocket", words:["PLANET","ROCKET","COMET","GALAXY","ORBIT","MOON","STAR","ALIEN","ASTEROID","NEBULA","SATURN","MARS","COSMOS","METEOR"] },
+    { id:"space", name:"OUTER SPACE", c:"#6fb7ff", icon:"rocket", words:["PLANET","ROCKET","COMET","GALAXY","ORBIT","MOON","STAR","ALIEN","ASTEROID","NEBULA","SATURN","MARS","COSMOS","METEOR","SUN","ECLIPSE"] },
   ]},
   { id:"food", name:"FOOD", c:"#f2b33d", icon:"snack", subs:[
-    { id:"snacks", name:"SNACKS", words:["PIZZA","PASTA","TACO","NOODLE","BURGER","DONUT","COOKIE","CHEESE","BANANA","MANGO","WAFFLE","SUSHI","POPCORN","PICKLE"] },
+    { id:"snacks", name:"SNACKS", words:["PIZZA","PASTA","TACO","NOODLE","BURGER","DONUT","COOKIE","CHEESE","BANANA","MANGO","WAFFLE","SUSHI","POPCORN","PICKLE","NACHOS","PRETZEL"] },
     { id:"fruits", name:"FRUITS", c:"#8be37a", words:["APPLE","BANANA","MANGO","CHERRY","GRAPE","LEMON","ORANGE","PEACH","PEAR","KIWI","PAPAYA","MELON","PLUM","COCONUT","PINEAPPLE","STRAWBERRY"] },
     { id:"sweets", name:"SWEETS", c:"#ff8fa3", words:["CAKE","COOKIE","DONUT","BROWNIE","PUDDING","CUPCAKE","MUFFIN","CANDY","WAFFLE","PANCAKE","CHURRO","FUDGE","TART","MACARON","ICECREAM","CHOCOLATE"] },
   ]},
 ];
 // flat list of every flavor; "label" is the short name shown in game
-const CATS = GROUPS.flatMap(g => g.subs.map(sub => ({ ...sub, group:g, c:sub.c || g.c, icon:ICONS[sub.icon || g.icon],
-  label: sub.name === "GENERAL" ? g.name : sub.name })));
+// names and words follow the chosen language (getters), ids never change
+GROUPS.forEach(g => { g.en = g.name; Object.defineProperty(g, "name", { get(){ return (GNAMES[lang] && GNAMES[lang][g.id]) || g.en; } }); });
+const wordCache = {};
+const CATS = GROUPS.flatMap(g => g.subs.map(sub => {
+  const c = { id:sub.id, group:g, c:sub.c || g.c, icon:ICONS[sub.icon || g.icon], en:sub.name, enWords:sub.words, general: sub.name === "GENERAL" };
+  Object.defineProperties(c, {
+    name:{ get(){ return c.general ? T("general") : (SNAMES[lang] && SNAMES[lang][c.id]) || c.en; } },
+    label:{ get(){ return c.general ? g.name : c.name; } },
+    words:{ get(){ const k = lang + ":" + c.id; return wordCache[k] || (wordCache[k] = ((WORDS[lang] && WORDS[lang][c.id]) || c.enWords).map(normWord)); } }
+  });
+  return c;
+}));
 const catById = id => CATS.find(c => c.id === id);
 
 /* ---------- Coins ----------
@@ -487,11 +696,16 @@ const PALETTE = ["#f2b33d","#5fd3b0","#ff8fa3","#6fb7ff","#b48cff","#ffd36e","#8
 const D_FWD  = [[0,1],[1,0]];                                   // right, down
 const D_DIAG = [[0,1],[1,0],[1,1],[-1,1]];                      // + diagonals
 const D_ALL  = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]]; // + backwards
+// HARD: bigger bowl, more words, mostly backwards/diagonal, filler made of the same letters, and decoys (words missing their last letters)
+const D_HARD = [...D_ALL, [0,-1],[-1,0],[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[-1,-1],[1,-1]];
 const DIFFS = {
-  easy:   { name:"EASY",   pep:1, dc:"#5fd3b0", size:8,  pick:6,  dirs:D_FWD,  hint:5,  info:"8x8 bowl · 6 words · across & down" },
-  medium: { name:"MEDIUM", pep:2, dc:"#f2b33d", size:11, pick:8,  dirs:D_DIAG, hint:10, info:"11x11 bowl · 8 words · + diagonals" },
-  hard:   { name:"HARD",   pep:3, dc:"#e8553e", size:13, pick:12, dirs:D_ALL,  hint:20, info:"13x13 bowl · 12 words · + backwards!" },
+  easy:   { pep:1, dc:"#5fd3b0", size:8,  pick:6,  dirs:D_FWD,  hint:5,  decoys:0 },
+  medium: { pep:2, dc:"#f2b33d", size:11, pick:8,  dirs:D_DIAG, hint:10, decoys:0 },
+  hard:   { pep:3, dc:"#e8553e", size:15, pick:15, dirs:D_HARD, hint:30, decoys:8 },
 };
+Object.entries(DIFFS).forEach(([k,d]) => Object.defineProperties(d, { name:{ get:() => T(k) }, info:{ get:() => T("info_" + k) } }));
+// how many words a bowl really has for this flavor at this difficulty
+const bowlWords = (cat, d) => Math.min(DIFFS[d].pick, cat.words.filter(w => w.length <= DIFFS[d].size).length);
 let diff = DIFFS[store.get("soup-diff")] ? store.get("soup-diff") : "medium";
 let SIZE = 11, PICK = 8, DIRS = D_DIAG;
 // best times: medium keeps the old key so earlier records carry over
@@ -517,9 +731,20 @@ function beep(freq=440, dur=.07, type="square", vol=.05, when=0){
 }
 const jingle = notes => notes.forEach((f,i)=>beep(f,.12,"square",.05,i*.1));
 const soundBtn = $("#soundBtn");
-const paintSound = () => soundBtn.textContent = soundOn ? "SND ON" : "SND OFF";
+const paintSound = () => soundBtn.textContent = soundOn ? T("sndon") : T("sndoff");
 soundBtn.onclick = () => { soundOn = !soundOn; store.set("soup-sound", soundOn); paintSound(); beep(660); };
 paintSound();
+/* ---------- Language picker: EN / PT / ES button on the menu, and a row on the login screen ---------- */
+function setLang(l){
+  if(!LANGS.includes(l) || l === lang) return;
+  lang = l; store.set("soup-lang", l); applyLang(); paintSound(); beep(660);
+  if(!$("#cats").hidden) renderCats();
+  if(!$("#hist").hidden) renderHist();
+  if(!$("#login").hidden) lmsg("");
+}
+$("#langBtn").onclick = () => setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]);
+document.querySelectorAll("#langRow button").forEach(b => b.onclick = () => setLang(b.dataset.l));
+applyLang();
 
 /* ---------- Screens ---------- */
 function show(id){ document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id); }
@@ -571,13 +796,12 @@ $("#splash").addEventListener("pointerdown", e => { if(e.target.id !== "startBtn
 setTimeout(startApp, 3800);
 
 /* ---------- Loading ---------- */
-const TIPS = ["Stirring the alphabet...","Words hide across, down and diagonal.","Drag across letters, or tap the first and last.","Stuck? Hints show the first letter.","Adding a pinch of vowels...","HARD mode hides words backwards!"];
 function runLoading(){
   show("loading");
   const bar = $("#bar"); bar.innerHTML = "<i></i>".repeat(12);
   const blocks = [...bar.children], rain = $("#rain");
   let p = 0, t = 0;
-  const tip = $("#tip"); tip.textContent = TIPS[0];
+  const TIPS = T("tips"), tip = $("#tip"); tip.textContent = TIPS[0];
   const iv = setInterval(() => {
     p = Math.min(100, p + 3 + Math.random()*6);
     blocks.forEach((b,i)=> b.classList.toggle("on", i < Math.round(p/100*12)));
@@ -614,7 +838,7 @@ function renderCats(){
   const done = store.get("soup-done") || {};
   const grp = GROUPS.find(g => g.id === openGroup);
   $("#pickBack").hidden = !grp;
-  $("#pickTitle").textContent = grp ? grp.name : "PICK A FLAVOR";
+  $("#pickTitle").textContent = grp ? grp.name : T("pick");
   $("#pickTitle").style.color = grp ? grp.c : "";
   paintCoins();
   const card = (c, icon, name, meta, badge, go, locked) => {
@@ -627,14 +851,14 @@ function renderCats(){
   if(!grp){
     GROUPS.forEach(g => {
       const subs = CATS.filter(c => c.group === g), got = subs.filter(c => done[bestKey(c.id,diff)]).length;
-      card(g.c, ICONS[g.icon], g.name, `${subs.length} flavors`, got ? `${got}/${subs.length}` : "",
+      card(g.c, ICONS[g.icon], g.name, T("n_flavors", { n:subs.length }), got ? `${got}/${subs.length}` : "",
         () => { beep(880); openGroup = g.id; renderCats(); wrap.scrollTop = 0; });
     });
   } else {
     CATS.filter(c => c.group === grp).forEach(cat => {
       const b = done[bestKey(cat.id,diff)];
-      if(!isOpen(cat)) card(cat.c, cat.icon, cat.name, "LOCKED", `<i class="coin"></i>${cat.price}`, () => { beep(520); unlockFlow(cat); }, true);
-      else card(cat.c, cat.icon, cat.name, `${cat.words.length} words`, b ? "BEST " + fmt(b) : "", () => { beep(880); startGame(cat); });
+      if(!isOpen(cat)) card(cat.c, cat.icon, cat.name, T("locked"), `<i class="coin"></i>${cat.price}`, () => { beep(520); unlockFlow(cat); }, true);
+      else card(cat.c, cat.icon, cat.name, T("n_words", { n:bowlWords(cat, diff) }), b ? T("best", { t:fmt(b) }) : "", () => { beep(880); startGame(cat); });
     });
   }
 }
@@ -666,8 +890,25 @@ function build(words){
       if(!put){ ok=false; break; }
     }
     if(!ok) continue;
+    const decoys = DIFFS[diff].decoys || 0, pool = list.join("");
+    // decoys: a hidden word missing its last 1-2 letters, laid in empty cells only, so the eye keeps finding false starts
+    for(let k=0, made=0; k<decoys*6 && made<decoys; k++){
+      const w = list[Math.floor(Math.random()*list.length)]; if(w.length < 5) continue;
+      const frag = w.slice(0, w.length - 1 - Math.floor(Math.random()*2));
+      const [dr,dc] = D_ALL[Math.floor(Math.random()*D_ALL.length)];
+      const r0 = Math.floor(Math.random()*SIZE), c0 = Math.floor(Math.random()*SIZE);
+      const r1 = r0 + dr*(frag.length-1), c1 = c0 + dc*(frag.length-1);
+      if(r1<0||r1>=SIZE||c1<0||c1>=SIZE) continue;
+      let free = true;
+      for(let i=0;i<frag.length;i++) if(g[r0+dr*i][c0+dc*i]){ free = false; break; }
+      if(!free) continue;
+      for(let i=0;i<frag.length;i++) g[r0+dr*i][c0+dc*i] = frag[i];
+      made++;
+    }
     const A = "ABCDEFGHIJKLMNOPRSTUVWY";
-    for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(!g[r][c]) g[r][c] = A[Math.floor(Math.random()*A.length)];
+    // hard: most filler letters come from the hidden words themselves, so nothing stands out
+    for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(!g[r][c])
+      g[r][c] = decoys && Math.random() < .7 ? pool[Math.floor(Math.random()*pool.length)] : A[Math.floor(Math.random()*A.length)];
     return { grid:g, words:placed.sort((a,b)=>a.word.localeCompare(b.word)) };
   }
 }
@@ -746,7 +987,7 @@ function trySelect(cells){
   hit.found = true; hit.color = PALETTE[G.colorIdx++ % PALETTE.length]; G.found++;
   cells.forEach(([r,c])=>{ const e = cellAt(r,c); e.classList.add("found"); e.style.background = hit.color; });
   renderWords(); jingle([660,880,1175]);
-  toast(["YUM!","TASTY!","SLURP!","NICE!","DELISH!"][Math.floor(Math.random()*5)]);
+  const yums = T("yums"); toast(yums[Math.floor(Math.random()*yums.length)]);
   if(G.found === G.words.length) setTimeout(win, 650);
   return true;
 }
@@ -790,8 +1031,8 @@ function giveHint(penalty){
   const w = left[Math.floor(Math.random()*left.length)], [r,c] = w.cells[0];
   const e = cellAt(r,c); e.classList.remove("hint"); void e.offsetWidth; e.classList.add("hint");
   G.hints++; beep(330,.1,"triangle",.06);
-  if(penalty){ G.secs += penalty; $("#timer").textContent = fmt(G.secs); toast("+" + penalty + " SEC"); }
-  else toast("HINT!");
+  if(penalty){ G.secs += penalty; $("#timer").textContent = fmt(G.secs); toast(T("sec", { n:penalty })); }
+  else toast(T("hint"));
 }
 // Google H5 Games Ads (only loaded when an AdSense ID is filled in)
 window.adsbygoogle = window.adsbygoogle || [];
@@ -810,13 +1051,13 @@ const pause = on => { if(G) G.paused = on; };
 function offer(title, msg, yesLabel, onYes){
   $("#offerTitle").textContent = title; $("#offerMsg").textContent = msg;
   $("#offerYes").hidden = !yesLabel; $("#offerYes").textContent = yesLabel || "";
-  $("#offerNo").textContent = yesLabel ? "NO THANKS" : "OK";
+  $("#offerNo").textContent = yesLabel ? T("nothanks") : T("ok");
   offerAction = onYes; $("#offer").hidden = false; pause(true);
 }
 function closeOffer(){ $("#offer").hidden = true; offerAction = null; pause(false); }
 $("#offerNo").onclick = () => { beep(300); closeOffer(); };
 $("#offerYes").onclick = () => { const f = offerAction; closeOffer(); if(f) f(); };
-const noVideoMsg = () => offer("NO VIDEO", "No video is available right now. Try again in a little while.", null);
+const noVideoMsg = () => offer(T("novideo"), T("novideo_msg"), null);
 /* Rewarded video: asks first (unless already asked), plays the ad, calls onReward only if watched to the end.
    onNone runs when Google has no video to show. */
 function rewarded(name, title, msg, yesLabel, onReward, onNone, asked){
@@ -828,7 +1069,7 @@ function rewarded(name, title, msg, yesLabel, onReward, onNone, asked){
     beforeAd(){ pause(true); },
     afterAd(){ pause(false); },
     beforeReward(showAdFn){ offered = true; adBusy = false; asked ? showAdFn() : offer(title, msg, yesLabel, () => showAdFn()); },
-    adDismissed(){ pause(false); toast("NO REWARD"); },
+    adDismissed(){ pause(false); toast(T("noreward")); },
     adViewed(){ pause(false); onReward(); },
     adBreakDone(){ adBusy = false; if(!offered) (onNone || noVideoMsg)(); }
   });
@@ -836,23 +1077,23 @@ function rewarded(name, title, msg, yesLabel, onReward, onNone, asked){
 $("#hintBtn").onclick = () => {
   if(!G || adBusy || !G.words.some(w=>!w.found)) return;
   beep(520);
-  rewarded("hint", "FREE HINT?", "Watch a short video and we'll light up the first letter of a word.", "WATCH", () => giveHint(0), () => {
+  rewarded("hint", T("freehint"), T("freehint_msg"), T("watch"), () => giveHint(0), () => {
     const pen = DIFFS[G.diff].hint;
-    offer("NO VIDEO", `No video available right now. Take the hint anyway for +${pen} seconds?`, `+${pen} SEC`, () => giveHint(pen));
+    offer(T("novideo"), T("novideo_hint", { n:pen }), T("sec", { n:pen }), () => giveHint(pen));
   });
 };
 // pretend ad used until an AdSense ID is filled in
 function practiceAd(onReward){
   pause(true); adBusy = true;
   const box = $("#practiceAd"), prog = $("#adProg"), LEN = 5;
-  let t = 0; prog.style.width = "0"; $("#adCount").textContent = "Reward in " + LEN; box.hidden = false;
-  const done = viewed => { clearInterval(iv); box.hidden = true; adBusy = false; pause(false); viewed ? onReward() : toast("NO REWARD"); };
+  let t = 0; prog.style.width = "0"; $("#adCount").textContent = T("rewardin", { n:LEN }); box.hidden = false;
+  const done = viewed => { clearInterval(iv); box.hidden = true; adBusy = false; pause(false); viewed ? onReward() : toast(T("noreward")); };
   const iv = setInterval(() => {
     t++; prog.style.width = (t/LEN*100) + "%";
-    $("#adCount").textContent = t < LEN ? "Reward in " + (LEN - t) : "Reward earned";
-    if(t >= LEN){ clearInterval(iv); $("#adClose").textContent = "Close \u2713"; }
+    $("#adCount").textContent = t < LEN ? T("rewardin", { n:LEN - t }) : T("rewarded");
+    if(t >= LEN){ clearInterval(iv); $("#adClose").textContent = T("close") + " \u2713"; }
   }, 1000);
-  $("#adClose").textContent = "Close";
+  $("#adClose").textContent = T("close");
   $("#adClose").onclick = () => done(t >= LEN);
 }
 
@@ -869,37 +1110,38 @@ function paintCoins(bump){
 async function adCoins(reason, amount){
   if(online()){
     const { data, error } = await sb.rpc("claim_ad_reward", { p_reason: reason });
-    if(error){ offer("OOPS", niceErr(error), null); return false; }
+    if(error){ offer(T("oops"), niceErr(error), null); return false; }
     setCoins(data);
   } else setCoins(getCoins() + amount);
-  toast("+" + amount + " COINS"); jingle([880,1175,1568]);
+  toast(T("plus_coins", { n:amount })); jingle([880,1175,1568]);
   return true;
 }
 function coinAd(asked){
-  rewarded("coins", "MORE COINS", `You have ${getCoins()} coins. Watch a short video for +${AD_COINS} coins.`, `WATCH +${AD_COINS}`,
+  rewarded("coins", T("morecoins"), T("morecoins_msg", { have:getCoins(), n:AD_COINS }), T("watch_n", { n:AD_COINS }),
     () => adCoins("bonus", AD_COINS).then(() => { if(!$("#cats").hidden) renderCats(); }), null, asked);
 }
 $("#coinBtn").onclick = () => { beep(660); coinAd(false); };
 function unlockFlow(cat){
   const have = getCoins();
-  if(have >= cat.price) offer("UNLOCK?", `${cat.name} costs ${cat.price} coins. You have ${have}.`, `UNLOCK`, () => buy(cat));
-  else offer("NEED COINS", `${cat.name} costs ${cat.price} coins. You have ${have}. Win games or watch a video to get more.`, `WATCH +${AD_COINS}`, () => coinAd(true));
+  const v = { name:cat.name, price:cat.price, have };
+  if(have >= cat.price) offer(T("unlock_q"), T("unlock_msg", v), T("unlock"), () => buy(cat));
+  else offer(T("needcoins"), T("needcoins_msg", v), T("watch_n", { n:AD_COINS }), () => coinAd(true));
 }
 async function buy(cat){
   if(online()){
     const { data, error } = await sb.rpc("unlock_flavor", { p_flavor: cat.id });
-    if(error){ offer("OOPS", niceErr(error), null); return; }
+    if(error){ offer(T("oops"), niceErr(error), null); return; }
     ME.unlocked = [...ME.unlocked, cat.id]; setCoins(data);
   } else {
     if(getCoins() < cat.price) return;
     store.set("soup-unlocked", [...unlockedList(), cat.id]); setCoins(getCoins() - cat.price);
   }
-  jingle([523,784,1047]); toast("UNLOCKED!"); renderCats();
+  jingle([523,784,1047]); toast(T("unlocked")); renderCats();
 }
 $("#winDouble").onclick = () => {
   if(!G || G.doubled) return;
-  rewarded("double", "DOUBLE COINS?", `Watch a short video to get +${G.earned} more coins.`, "WATCH", async () => {
-    if(await adCoins("double", G.earned)){ G.doubled = true; $("#winDouble").hidden = true; $("#winCoins").textContent = `+${G.earned*2} COINS`; }
+  rewarded("double", T("double_q"), T("double_msg", { n:G.earned }), T("watch"), async () => {
+    if(await adCoins("double", G.earned)){ G.doubled = true; $("#winDouble").hidden = true; $("#winCoins").textContent = T("plus_coins", { n:G.earned*2 }); }
   });
 };
 $("#newBtn").onclick = () => { beep(700); diff = G.diff; startGame(G.cat); };
@@ -916,12 +1158,12 @@ function win(){
   hist.unshift(rec);
   store.set("soup-history", hist.slice(0, 300));
   const who = ME ? ME.nickname : store.get("soup-name");
-  $("#winMsg").textContent = (who ? `Well done, ${who}! ` : "") + `All ${G.words.length} ${G.cat.label.toLowerCase()} words found on ${DIFFS[G.diff].name.toLowerCase()}.`;
-  $("#winTime").textContent = `TIME ${fmt(G.secs)}` + (isBest ? "  NEW BEST" : `  BEST ${fmt(best)}`);
-  $("#winRank").textContent = online() ? "SAVING..." : "";
+  $("#winMsg").textContent = (who ? T("welldone", { who }) : "") + T("allfound", { n:G.words.length, cat:G.cat.label.toLowerCase(), d:DIFFS[G.diff].name.toLowerCase() });
+  $("#winTime").textContent = T("time_t", { t:fmt(G.secs) }) + "  " + (isBest ? T("newbest") : T("best", { t:fmt(best) }));
+  $("#winRank").textContent = online() ? T("saving") : "";
   G.earned = coinsFor(G.diff, G.hints); G.doubled = false;
   setCoins(getCoins() + G.earned); // when online the server adds them too, then we re-read the real balance
-  $("#winCoins").textContent = `+${G.earned} COINS`; $("#winDouble").hidden = false;
+  $("#winCoins").textContent = T("plus_coins", { n:G.earned }); $("#winDouble").hidden = false;
   $("#win").hidden = false;
   jingle([523,659,784,1047,784,1047]);
   for(let i=0;i<40;i++){
@@ -1001,7 +1243,7 @@ async function saveOnline(rec){
   const { error } = await sb.from("games").insert(row);
   if(error){
     const q = store.get("soup-pending") || []; q.push(row); store.set("soup-pending", q);
-    $("#winRank").textContent = "SAVED ON THIS DEVICE. WILL UPLOAD LATER.";
+    $("#winRank").textContent = T("savedlater");
     return;
   }
   refreshCoins();
@@ -1009,8 +1251,8 @@ async function saveOnline(rec){
     const base = () => sb.from("games").select("id", { count:"exact", head:true }).eq("category", rec.c).eq("difficulty", rec.d);
     const [all, faster] = await Promise.all([ base(), base().lt("seconds", rec.t) ]);
     if(all.error || faster.error) throw all.error || faster.error;
-    $("#winRank").textContent = `RANK #${(faster.count||0)+1} OF ${all.count||1} PLAYED`;
-  }catch(e){ $("#winRank").textContent = "SAVED TO THE LEADERBOARD"; }
+    $("#winRank").textContent = T("rank", { r:(faster.count||0)+1, n:all.count||1 });
+  }catch(e){ $("#winRank").textContent = T("savedboard"); }
 }
 
 async function enterMenu(){
@@ -1044,13 +1286,13 @@ function showLogin(p){
 [...$("#ltabs").children].forEach(b => b.onclick = () => { if(lpane === b.dataset.p) return; beep(660); lmsg(""); setPane(b.dataset.p); });
 const niceErr = e => {
   const m = (e && (e.message || e.error_description)) || String(e);
-  if(/anonymous/i.test(m)) return "Guest play is switched off in Supabase (see the setup guide).";
-  if(/rate limit/i.test(m)) return "Too many emails just now. Wait a minute and try again.";
-  if(/invalid login/i.test(m)) return "Wrong email or password.";
-  if(/not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox.";
-  if(/already registered|already been registered/i.test(m)) return "That email already has an account. Log in instead.";
-  if(/password/i.test(m) && /least|short|weak/i.test(m)) return "Password needs at least 8 letters or numbers.";
-  if(/fetch|network/i.test(m)) return "Can't reach the server. Check your internet.";
+  if(/anonymous/i.test(m)) return T("e_anon");
+  if(/rate limit/i.test(m)) return T("e_rate");
+  if(/invalid login/i.test(m)) return T("e_login");
+  if(/not confirmed/i.test(m)) return T("e_confirm");
+  if(/already registered|already been registered/i.test(m)) return T("e_exists");
+  if(/password/i.test(m) && /least|short|weak/i.test(m)) return T("e_short");
+  if(/fetch|network/i.test(m)) return T("e_net");
   return m;
 };
 const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -1062,8 +1304,8 @@ async function finishLogin(user){
 $("#lname").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,12); });
 $("#guestBtn").onclick = async () => {
   const nick = cleanName($("#lname").value);
-  if(!nick){ setPane("up"); lmsg("Pick a nickname, then tap PLAY AS GUEST again.", true); $("#lname").focus(); return; }
-  busy(true); lmsg("Setting the table..."); loggingIn = true;
+  if(!nick){ setPane("up"); lmsg(T("m_nickguest"), true); $("#lname").focus(); return; }
+  busy(true); lmsg(T("m_table")); loggingIn = true;
   try{
     store.set("soup-pending-name", nick);
     const { data, error } = await sb.auth.signInAnonymously();
@@ -1077,9 +1319,9 @@ $("#guestBtn").onclick = async () => {
 $("#paneIn").onsubmit = async e => {
   e.preventDefault();
   const email = $("#inEmail").value.trim(), password = $("#inPass").value;
-  if(!okEmail(email)){ lmsg("That email doesn't look right.", true); $("#inEmail").focus(); return; }
-  if(!password){ lmsg("Type your password.", true); $("#inPass").focus(); return; }
-  busy(true); lmsg("Logging in..."); loggingIn = true;
+  if(!okEmail(email)){ lmsg(T("m_bademail"), true); $("#inEmail").focus(); return; }
+  if(!password){ lmsg(T("m_typepass"), true); $("#inPass").focus(); return; }
+  busy(true); lmsg(T("m_loggingin")); loggingIn = true;
   try{
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if(error) throw error;
@@ -1092,10 +1334,10 @@ $("#paneIn").onsubmit = async e => {
 $("#paneUp").onsubmit = async e => {
   e.preventDefault();
   const nick = cleanName($("#lname").value), email = $("#upEmail").value.trim(), password = $("#upPass").value;
-  if(!nick){ lmsg("Pick a nickname.", true); $("#lname").focus(); return; }
-  if(!okEmail(email)){ lmsg("That email doesn't look right.", true); $("#upEmail").focus(); return; }
-  if(password.length < 8){ lmsg("Password needs at least 8 letters or numbers.", true); $("#upPass").focus(); return; }
-  busy(true); lmsg("Creating your account..."); loggingIn = true;
+  if(!nick){ lmsg(T("m_picknick"), true); $("#lname").focus(); return; }
+  if(!okEmail(email)){ lmsg(T("m_bademail"), true); $("#upEmail").focus(); return; }
+  if(password.length < 8){ lmsg(T("e_short"), true); $("#upPass").focus(); return; }
+  busy(true); lmsg(T("m_creating")); loggingIn = true;
   try{
     store.set("soup-pending-name", nick);
     const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ nickname:nick }, emailRedirectTo: backHere() } });
@@ -1103,19 +1345,19 @@ $("#paneUp").onsubmit = async e => {
     $("#upPass").value = "";
     if(data.session){ await finishLogin(data.user); return; }
     $("#inEmail").value = email; setPane("in");
-    lmsg("Almost there! We sent you an email. Tap the link in it to confirm, then log in."); beep(880);
+    lmsg(T("m_almost")); beep(880);
   }catch(err){ lmsg(niceErr(err), true); }
   finally { loggingIn = false; busy(false); }
 };
 // FORGOT PASSWORD: email a reset link that comes back to this page
 $("#forgotBtn").onclick = async () => {
   const email = $("#inEmail").value.trim();
-  if(!okEmail(email)){ lmsg("Type your email above, then tap FORGOT PASSWORD.", true); $("#inEmail").focus(); return; }
-  busy(true); lmsg("Sending...");
+  if(!okEmail(email)){ lmsg(T("m_typeemail"), true); $("#inEmail").focus(); return; }
+  busy(true); lmsg(T("m_sending"));
   try{
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: backHere() });
     if(error) throw error;
-    lmsg("Check your inbox for a link to choose a new password."); beep(880);
+    lmsg(T("m_inbox")); beep(880);
   }catch(err){ lmsg(niceErr(err), true); }
   finally { busy(false); }
 };
@@ -1123,14 +1365,14 @@ $("#forgotBtn").onclick = async () => {
 $("#paneReset").onsubmit = async e => {
   e.preventDefault();
   const password = $("#newPass").value;
-  if(password.length < 8){ lmsg("Password needs at least 8 letters or numbers.", true); $("#newPass").focus(); return; }
-  busy(true); lmsg("Saving...");
+  if(password.length < 8){ lmsg(T("e_short"), true); $("#newPass").focus(); return; }
+  busy(true); lmsg(T("m_saving"));
   try{
     const { data, error } = await sb.auth.updateUser({ password });
     if(error) throw error;
     recovering = false; $("#newPass").value = ""; setPane("in");
     await finishLogin(data.user);
-    toast("PASSWORD SAVED");
+    toast(T("passsaved"));
   }catch(err){ lmsg(niceErr(err), true); }
   finally { busy(false); }
 };
@@ -1145,18 +1387,18 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
 /* ---------- Stats screen ---------- */
 function when(ts){
   const d = new Date(ts), now = new Date();
-  const hm = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-  if(d.toDateString() === now.toDateString()) return "Today " + hm;
+  const hm = d.toLocaleTimeString(lang, {hour:"2-digit", minute:"2-digit"});
+  if(d.toDateString() === now.toDateString()) return T("today") + " " + hm;
   const y = new Date(now); y.setDate(now.getDate()-1);
-  if(d.toDateString() === y.toDateString()) return "Yesterday " + hm;
-  return d.toLocaleDateString([], {day:"numeric", month:"short"}) + " " + hm;
+  if(d.toDateString() === y.toDateString()) return T("yesterday") + " " + hm;
+  return d.toLocaleDateString(lang, {day:"numeric", month:"short"}) + " " + hm;
 }
 const catOf = id => catById(id) || { label:String(id).toUpperCase(), name:String(id).toUpperCase(), c:"#8fa3bd" };
 const dname = d => DIFFS[d] ? DIFFS[d].name : String(d).toUpperCase();
 function gameRow(g, who){
   const c = catOf(g.c);
   const r = document.createElement("div"); r.className = "hrow"; r.style.setProperty("--c", c.c);
-  r.innerHTML = `<div class="hc"><b>${who ? esc(who) + " · " : ""}${esc(c.label)} · ${esc(dname(g.d))}</b><span>${when(g.at)} · ${g.w} words${g.h ? ` · ${g.h} hint${g.h>1?"s":""}` : ""}</span></div><div class="ht">${fmt(g.t)}${g.best ? `<i>${g.best === true ? "NEW BEST" : esc(g.best)}</i>` : ""}</div>`;
+  r.innerHTML = `<div class="hc"><b>${who ? esc(who) + " · " : ""}${esc(c.label)} · ${esc(dname(g.d))}</b><span>${when(g.at)} · ${T("w_words", { n:g.w })}${g.h ? " · " + T(g.h > 1 ? "w_hints" : "w_hint", { n:g.h }) : ""}</span></div><div class="ht">${fmt(g.t)}${g.best ? `<i>${g.best === true ? T("newbest") : esc(T("best", { t:"" }).trim())}</i>` : ""}</div>`;
   return r;
 }
 let tab = "me", histToken = 0;
@@ -1164,17 +1406,17 @@ function paintAcct(){
   const a = $("#acct");
   a.hidden = !sb;
   if(!sb) return;
-  if(ME) a.innerHTML = `<span>Playing as <b>${esc(ME.nickname)}</b> · ${ME.guest ? "guest" : esc(ME.email || "email")}</span><button class="iconbtn" id="outBtn">SIGN OUT</button>`;
-  else a.innerHTML = `<span>Playing offline</span><button class="iconbtn" id="inBtn">SIGN IN</button>`;
+  if(ME) a.innerHTML = `<span>${T("playingas")} <b>${esc(ME.nickname)}</b> · ${ME.guest ? T("guestword") : esc(ME.email || "email")}</span><button class="iconbtn" id="outBtn">${T("signout")}</button>`;
+  else a.innerHTML = `<span>${T("playingoff")}</span><button class="iconbtn" id="inBtn">${T("signin")}</button>`;
   const out = $("#outBtn"), inb = $("#inBtn");
   if(out) out.onclick = async () => {
-    if(ME.guest && out.dataset.armed !== "1"){ out.dataset.armed = "1"; out.textContent = "SURE? GUEST LOST"; beep(220,.1); return; }
+    if(ME.guest && out.dataset.armed !== "1"){ out.dataset.armed = "1"; out.textContent = T("sureguest"); beep(220,.1); return; }
     try{ await sb.auth.signOut(); }catch(e){}
     ME = null; offlineChosen = false; beep(300); showLogin();
   };
   if(inb) inb.onclick = () => { offlineChosen = false; showLogin(); };
   $("#tabs").hidden = !online();
-  const del = $("#delAcct"); del.hidden = !online(); del.classList.remove("armed"); del.textContent = "DELETE MY ACCOUNT";
+  const del = $("#delAcct"); del.hidden = !online(); del.classList.remove("armed"); del.textContent = T("delacct");
   if(!online()) tab = "me";
   [...$("#tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === tab));
   $("#paneMe").hidden = tab !== "me"; $("#paneAll").hidden = tab !== "all";
@@ -1206,29 +1448,29 @@ async function renderHist(){
   if(!online()) Object.assign(done, local);
   const words = hist.reduce((a,g)=>a+g.w,0), secs = hist.reduce((a,g)=>a+g.t,0);
   paintProfile(hist, token);
-  $("#tiles").innerHTML = [[hist.length,"games"],[words,"words"],[fmt(secs),"played"]]
+  $("#tiles").innerHTML = [[hist.length,T("t_games")],[words,T("t_words")],[fmt(secs),T("t_played")]]
     .map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join("");
   const ks = Object.keys(DIFFS);
-  $("#btable").innerHTML = `<tr><th>FLAVOR</th>${ks.map(k=>`<th>${DIFFS[k].name}</th>`).join("")}</tr>` +
+  $("#btable").innerHTML = `<tr><th>${T("flavor")}</th>${ks.map(k=>`<th>${DIFFS[k].name}</th>`).join("")}</tr>` +
     GROUPS.map(g => `<tr class="grow"><td colspan="4">${g.name}</td></tr>` + CATS.filter(c => c.group === g).map(c =>
       `<tr style="--c:${c.c}"><td>${c.name}</td>${ks.map(k => { const v = done[bestKey(c.id,k)];
         return v ? `<td>${fmt(v)}</td>` : `<td class="none">-</td>`; }).join("")}</tr>`).join("")).join("");
   const list = $("#hlist"); list.innerHTML = "";
-  if(!hist.length) list.innerHTML = `<p class="empty">No games yet. Finish a bowl and it will show up here.</p>`;
+  if(!hist.length) list.innerHTML = `<p class="empty">${T("nogames_me")}</p>`;
   hist.slice(0, 40).forEach(g => list.appendChild(gameRow(g)));
   const cb = $("#clearBtn"); cb.classList.remove("armed");
-  cb.textContent = online() ? "CLEAR MY HISTORY" : "CLEAR HISTORY";
+  cb.textContent = online() ? T("clearmine") : T("clear");
   cb.hidden = !hist.length && !Object.keys(local).length;
 }
 // profile card: name, account type, coins, ranking and fastest bowl
 async function paintProfile(hist, token){
   const name = ME ? ME.nickname : (store.get("soup-name") || "PLAYER");
   $("#pcardName").textContent = name;
-  $("#pcardType").textContent = !sb ? "Saved on this device" : !ME ? "Playing offline" : ME.guest ? "Guest player" : (ME.email || "Email account");
+  $("#pcardType").textContent = !sb ? T("ondevice") : !ME ? T("playingoff") : ME.guest ? T("guestplayer") : (ME.email || T("emailacct"));
   const fastest = hist.length ? Math.min(...hist.map(g => g.t)) : 0;
   const tile = (v, l, hi) => `<div class="tile${hi ? " hi" : ""}"><b>${v}</b><span>${l}</span></div>`;
   const paint = rank => $("#ptiles").innerHTML =
-    tile(`<i class="coin"></i>${getCoins()}`, "coins", true) + tile(rank, "ranking", true) + tile(fastest ? fmt(fastest) : "-", "fastest", true);
+    tile(`<i class="coin"></i>${getCoins()}`, T("t_coins"), true) + tile(rank, T("t_ranking"), true) + tile(fastest ? fmt(fastest) : "-", T("t_fastest"), true);
   paint(online() ? "..." : "-");
   if(!online()) return;
   const { data, error } = await sb.rpc("my_rank");
@@ -1237,31 +1479,31 @@ async function paintProfile(hist, token){
 }
 async function renderEveryone(token){
   const top = $("#topTable"), fast = $("#fastTable"), list = $("#allList");
-  top.innerHTML = ""; fast.innerHTML = ""; list.innerHTML = `<p class="loading-note">Stirring everyone's bowls...</p>`;
+  top.innerHTML = ""; fast.innerHTML = ""; list.innerHTML = `<p class="loading-note">${T("stirring")}</p>`;
   const { data, error } = await sb.from("games")
     .select("category,difficulty,seconds,words,hints,played_at,player_id,players(nickname)")
     .order("played_at", { ascending:false }).limit(1000);
   if(token !== histToken) return;
-  if(error){ list.innerHTML = `<p class="empty">Couldn't load: ${esc(error.message)}</p>`; return; }
+  if(error){ list.innerHTML = `<p class="empty">${esc(T("cantload", { e:error.message }))}</p>`; return; }
   const games = data.map(g => ({ c:g.category, d:g.difficulty, t:g.seconds, w:g.words, h:g.hints, at:Date.parse(g.played_at),
     pid:g.player_id, who:(g.players && g.players.nickname) || "?" }));
   // top players by games finished
   const by = {};
   games.forEach(g => { const p = by[g.pid] || (by[g.pid] = { who:g.who, n:0, w:0 }); p.n++; p.w += g.w; });
   const tops = Object.values(by).sort((a,b) => b.n - a.n || b.w - a.w).slice(0, 10);
-  top.innerHTML = `<tr><th>PLAYER</th><th>GAMES</th><th>WORDS</th></tr>` + (tops.length ? tops.map((p,i) =>
+  top.innerHTML = `<tr><th>${T("player")}</th><th>${T("games")}</th><th>${T("words")}</th></tr>` + (tops.length ? tops.map((p,i) =>
     `<tr style="--c:${i===0?"var(--broth)":"var(--noodle)"}"><td>${i+1}. ${esc(p.who)}</td><td>${p.n}</td><td>${p.w}</td></tr>`).join("")
-    : `<tr><td class="none" colspan="3">Nobody yet. Be the first!</td></tr>`);
+    : `<tr><td class="none" colspan="3">${T("nobody")}</td></tr>`);
   // fastest per flavor on the difficulty picked in the menu
-  $("#fastLabel").textContent = `FASTEST BOWLS · ${DIFFS[diff].name}`;
+  $("#fastLabel").textContent = T("fastest_d", { d:DIFFS[diff].name });
   const fastest = {};
   games.filter(g => g.d === diff).forEach(g => { if(!fastest[g.c] || g.t < fastest[g.c].t) fastest[g.c] = g; });
   const rows = CATS.filter(c => fastest[c.id]);
-  fast.innerHTML = `<tr><th>FLAVOR</th><th>TIME</th><th>PLAYER</th></tr>` + (rows.length ? rows.map(c =>
+  fast.innerHTML = `<tr><th>${T("flavor")}</th><th>${T("timecol")}</th><th>${T("player")}</th></tr>` + (rows.length ? rows.map(c =>
     `<tr style="--c:${c.c}"><td>${esc(c.label)}</td><td>${fmt(fastest[c.id].t)}</td><td class="who">${esc(fastest[c.id].who)}</td></tr>`).join("")
-    : `<tr><td class="none" colspan="3">No ${DIFFS[diff].name.toLowerCase()} games yet.</td></tr>`);
+    : `<tr><td class="none" colspan="3">${T("nogames_d", { d:DIFFS[diff].name.toLowerCase() })}</td></tr>`);
   list.innerHTML = "";
-  if(!games.length) list.innerHTML = `<p class="empty">No games yet.</p>`;
+  if(!games.length) list.innerHTML = `<p class="empty">${T("nogames")}</p>`;
   games.slice(0, 40).forEach(g => list.appendChild(gameRow(g, g.who)));
 }
 [...$("#tabs").children].forEach(b => b.onclick = () => { if(tab === b.dataset.t) return; tab = b.dataset.t; beep(660); renderHist(); });
@@ -1279,22 +1521,22 @@ $("#pname").addEventListener("input", e => {
 });
 $("#clearBtn").onclick = async e => {
   const b = e.currentTarget;
-  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "TAP AGAIN TO CLEAR"; beep(220,.1); return; }
-  if(online()){ const { error } = await sb.from("games").delete().eq("player_id", ME.id); if(error){ b.textContent = "COULDN'T CLEAR"; return; } }
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = T("tapclear"); beep(220,.1); return; }
+  if(online()){ const { error } = await sb.from("games").delete().eq("player_id", ME.id); if(error){ b.textContent = T("cantclear"); return; } }
   store.set("soup-history", []); store.set("soup-done", {}); beep(140,.2); renderHist();
 };
 // stores require that players can delete their account from inside the app
 $("#delAcct").onclick = async e => {
   const b = e.currentTarget;
   if(!online()) return;
-  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = "TAP AGAIN: DELETE FOREVER"; beep(220,.1); return; }
-  b.disabled = true; b.textContent = "DELETING...";
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent = T("tapdelete"); beep(220,.1); return; }
+  b.disabled = true; b.textContent = T("deleting");
   const { error } = await sb.rpc("delete_my_account");
   b.disabled = false;
-  if(error){ b.textContent = "COULDN'T DELETE"; offer("OOPS", niceErr(error), null); return; }
+  if(error){ b.textContent = T("cantdelete"); offer(T("oops"), niceErr(error), null); return; }
   try{ await sb.auth.signOut(); }catch(err){}
   ["soup-history","soup-done","soup-name","soup-pending","soup-pending-name","soup-coins","soup-unlocked"].forEach(k => store.set(k, null));
-  ME = null; offlineChosen = false; beep(140,.2); showLogin(); lmsg("Your account and games were deleted.");
+  ME = null; offlineChosen = false; beep(140,.2); showLogin(); lmsg(T("m_deleted"));
 };
 $("#histBtn").onclick = () => { beep(660); tab = "me"; renderHist(); show("hist"); };
 $("#histBack").onclick = () => { beep(400); renderCats(); show("cats"); };
