@@ -744,8 +744,8 @@ const catById = id => CATS.find(c => c.id === id);
 const PRICES = { ocean:40, farm:30, jungle:30, pets:30, potter:60, hunger:60, animation:40, starwars:60,
   friends:50, stranger:60, football:40, olympics:40, instruments:30, genres:30, capitals:40, space:50, fruits:30, sweets:30 };
 const START_COINS = 50;   // coins a new player starts with
-const AD_COINS = 15;      // coins for watching a video from the coin button
-const coinsFor = (d, hints) => ({ easy:3, medium:5, hard:8 }[d] || 3) + (hints ? 0 : 2); // + 2 if no hints used
+const AD_COINS = 10;      // coins for watching a video from the coin button
+const coinsFor = (d, hints) => ({ easy:2, medium:4, hard:6 }[d] || 2); // coins for winning a bowl
 CATS.forEach(c => c.price = PRICES[c.id] || 0);
 const PALETTE = ["#f2b33d","#5fd3b0","#ff8fa3","#6fb7ff","#b48cff","#ffd36e","#8be37a","#ff9f5a"];
 /* Difficulty: grid size, how many words, which directions words can run in */
