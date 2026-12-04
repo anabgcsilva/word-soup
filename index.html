@@ -1197,7 +1197,9 @@ function practiceAd(onReward){
 const getCoins = () => online() ? ME.coins : (store.get("soup-coins") ?? START_COINS);
 function setCoins(n){ if(online()) ME.coins = n; else store.set("soup-coins", n); paintCoins(true); }
 const unlockedList = () => online() ? ME.unlocked : (store.get("soup-unlocked") || []);
-const isOpen = cat => !cat.price || unlockedList().includes(cat.id);
+// each difficulty is unlocked on its own ("ocean:hard"); an old plain "ocean" means all difficulties
+const unlockKey = (cat, d = diff) => cat.id + ":" + d;
+const isOpen = (cat, d = diff) => !cat.price || unlockedList().includes(cat.id) || unlockedList().includes(unlockKey(cat, d));
 function paintCoins(bump){
   document.querySelectorAll(".coinval").forEach(e => e.textContent = getCoins());
   const pill = $("#coinBtn");
@@ -1219,18 +1221,23 @@ function coinAd(asked){
 $("#coinBtn").onclick = () => { beep(660); coinAd(false); };
 function unlockFlow(cat){
   const have = getCoins();
-  const v = { name:cat.name, price:cat.price, have };
+  const v = { name:cat.name + " (" + DIFFS[diff].name + ")", price:cat.price, have };
   if(have >= cat.price) offer(T("unlock_q"), T("unlock_msg", v), T("unlock"), () => buy(cat));
   else offer(T("needcoins"), T("needcoins_msg", v), T("watch_n", { n:AD_COINS }), () => coinAd(true));
 }
 async function buy(cat){
   if(online()){
-    const { data, error } = await sb.rpc("unlock_flavor", { p_flavor: cat.id });
+    let { data, error } = await sb.rpc("unlock_flavor", { p_flavor: cat.id, p_difficulty: diff });
+    let key = unlockKey(cat);
+    // database not updated yet (old one-unlock-for-all rule): use the old rule so buying still works
+    if(error && /unlock_flavor|function|PGRST202/i.test((error.code || "") + " " + (error.message || ""))){
+      ({ data, error } = await sb.rpc("unlock_flavor", { p_flavor: cat.id })); key = cat.id;
+    }
     if(error){ offer(T("oops"), niceErr(error), null); return; }
-    ME.unlocked = [...ME.unlocked, cat.id]; setCoins(data);
+    ME.unlocked = [...ME.unlocked, key]; setCoins(data);
   } else {
     if(getCoins() < cat.price) return;
-    store.set("soup-unlocked", [...unlockedList(), cat.id]); setCoins(getCoins() - cat.price);
+    store.set("soup-unlocked", [...unlockedList(), unlockKey(cat)]); setCoins(getCoins() - cat.price);
   }
   jingle([523,784,1047]); toast(T("unlocked")); renderCats();
 }
