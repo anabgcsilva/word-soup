@@ -68,6 +68,9 @@ button:focus-visible{outline:3px solid var(--broth);outline-offset:2px}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 .tagline{color:var(--dim);margin:0}
 .blink{font-family:var(--display);font-size:10px;color:var(--noodle);animation:blink 1s steps(1) infinite}
+.intro{max-width:300px;margin:-8px 0 0;color:var(--dim);font-size:19px;line-height:1.15}
+.splashnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:320px;font-family:var(--display);font-size:8px;line-height:1.6}
+.splashnav a{color:var(--dim);text-decoration:underline;padding:6px 2px}
 @keyframes blink{50%{opacity:0}}
 
 /* ---------- Loading ---------- */
@@ -277,6 +280,13 @@ h2.pick{font-family:var(--display);font-size:15px;line-height:1.6;margin:4px 0 0
     <h1 class="logo"><span class="ooh pop">OOH,</span><span class="name pop2">SOUP APP!</span></h1>
     <p class="tagline" data-i18n="tagline">A bowl full of hidden words</p>
     <button class="blink" id="startBtn" style="background:none;border:0;padding:8px" data-i18n="tap">TAP TO START</button>
+    <p class="intro" data-i18n="intro">Find the words hidden in a bowl of letter soup. 25 flavors, 3 levels, free to play.</p>
+    <nav class="splashnav" aria-label="More">
+      <a data-page="how" href="how-to-play.html" data-i18n="nav_how">HOW TO PLAY</a>
+      <a data-page="words" href="words/" data-i18n="nav_words">WORD LISTS</a>
+      <a data-page="about" href="about.html" data-i18n="nav_about">ABOUT</a>
+      <a href="privacy.html" data-i18n="privacy">PRIVACY</a>
+    </nav>
   </section>
 
   <!-- LOADING -->
@@ -457,10 +467,12 @@ const store = {
    To fix a translation, change it here. */
 const LANGS = ["en","pt","es"];
 const navLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+const qLang = new URLSearchParams(location.search).get("lang");
+if(LANGS.includes(qLang)) store.set("soup-lang", qLang);
 let lang = LANGS.includes(store.get("soup-lang")) ? store.get("soup-lang") : (navLang.startsWith("pt") ? "pt" : navLang.startsWith("es") ? "es" : "en");
 const STR = {
 en:{
-  tagline:"A bowl full of hidden words", tap:"TAP TO START", cooking:"COOKING\nLETTERS...", profile:"PROFILE", pick:"PICK A FLAVOR", all:"< ALL", home:"HOME",
+  tagline:"A bowl full of hidden words", tap:"TAP TO START", cooking:"COOKING\nLETTERS...", profile:"PROFILE", pick:"PICK A FLAVOR", nav_about:"ABOUT", nav_words:"WORD LISTS", nav_how:"HOW TO PLAY", intro:"Find the words hidden in a bowl of letter soup. 25 flavors, 3 levels, free to play.", all:"< ALL", home:"HOME",
   welcome:"WELCOME TO\nTHE SOUP!", login:"LOG IN", signup:"SIGN UP", email:"EMAIL", password:"PASSWORD", forgot:"FORGOT PASSWORD?",
   nickname:"NICKNAME", yourname:"YOUR NAME", pass8:"PASSWORD (8+ LETTERS)", create:"CREATE ACCOUNT", choosenew:"Choose a new password for your account.",
   newpass8:"NEW PASSWORD (8+ LETTERS)", savepass:"SAVE PASSWORD", orjust:"or just play, no account needed", guest:"PLAY AS GUEST", offline:"PLAY OFFLINE", privacy:"PRIVACY",
@@ -498,7 +510,7 @@ en:{
   tapclear:"TAP AGAIN TO CLEAR", cantclear:"COULDN'T CLEAR", tapdelete:"TAP AGAIN: DELETE FOREVER", deleting:"DELETING...", cantdelete:"COULDN'T DELETE", language:"LANGUAGE"
 },
 pt:{
-  tagline:"Uma tigela cheia de palavras escondidas", tap:"TOCA PARA COMEÇAR", cooking:"A COZINHAR\nLETRAS...", profile:"PERFIL", pick:"ESCOLHE UM SABOR", all:"< TODOS", home:"INÍCIO",
+  tagline:"Uma tigela cheia de palavras escondidas", tap:"TOCA PARA COMEÇAR", cooking:"A COZINHAR\nLETRAS...", profile:"PERFIL", pick:"ESCOLHE UM SABOR", nav_about:"SOBRE", nav_words:"LISTAS DE PALAVRAS", nav_how:"COMO JOGAR", intro:"Encontra as palavras escondidas numa tigela de sopa de letras. 25 sabores, 3 níveis, grátis.", all:"< TODOS", home:"INÍCIO",
   welcome:"BEM-VINDO\nÀ SOPA!", login:"ENTRAR", signup:"REGISTAR", email:"EMAIL", password:"PALAVRA-PASSE", forgot:"ESQUECESTE A PALAVRA-PASSE?",
   nickname:"ALCUNHA", yourname:"O TEU NOME", pass8:"PALAVRA-PASSE (8+ CARACTERES)", create:"CRIAR CONTA", choosenew:"Escolhe uma nova palavra-passe para a tua conta.",
   newpass8:"NOVA PALAVRA-PASSE (8+ CARACTERES)", savepass:"GUARDAR PALAVRA-PASSE", orjust:"ou joga já, sem conta", guest:"JOGAR COMO CONVIDADO", offline:"JOGAR OFFLINE", privacy:"PRIVACIDADE",
@@ -536,7 +548,7 @@ pt:{
   tapclear:"TOCA OUTRA VEZ PARA APAGAR", cantclear:"NÃO DEU PARA APAGAR", tapdelete:"TOCA OUTRA VEZ: APAGAR PARA SEMPRE", deleting:"A APAGAR...", cantdelete:"NÃO DEU PARA APAGAR", language:"IDIOMA"
 },
 es:{
-  tagline:"Un tazón lleno de palabras escondidas", tap:"TOCA PARA EMPEZAR", cooking:"COCINANDO\nLETRAS...", profile:"PERFIL", pick:"ELIGE UN SABOR", all:"< TODOS", home:"INICIO",
+  tagline:"Un tazón lleno de palabras escondidas", tap:"TOCA PARA EMPEZAR", cooking:"COCINANDO\nLETRAS...", profile:"PERFIL", pick:"ELIGE UN SABOR", nav_about:"ACERCA DE", nav_words:"LISTAS DE PALABRAS", nav_how:"CÓMO JUGAR", intro:"Encuentra las palabras escondidas en un tazón de sopa de letras. 25 sabores, 3 niveles, gratis.", all:"< TODOS", home:"INICIO",
   welcome:"¡BIENVENIDO\nA LA SOPA!", login:"ENTRAR", signup:"REGISTRARSE", email:"CORREO", password:"CONTRASEÑA", forgot:"¿OLVIDASTE LA CONTRASEÑA?",
   nickname:"APODO", yourname:"TU NOMBRE", pass8:"CONTRASEÑA (8+ CARACTERES)", create:"CREAR CUENTA", choosenew:"Elige una nueva contraseña para tu cuenta.",
   newpass8:"NUEVA CONTRASEÑA (8+ CARACTERES)", savepass:"GUARDAR CONTRASEÑA", orjust:"o juega ya, sin cuenta", guest:"JUGAR COMO INVITADO", offline:"JUGAR SIN CONEXIÓN", privacy:"PRIVACIDAD",
@@ -647,6 +659,8 @@ function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(e => { e.innerHTML = String(T(e.dataset.i18n)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g, "<br>"); });
   document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
   document.querySelectorAll(".langbtn").forEach(b => b.textContent = lang.toUpperCase());
+  const pages = { en:{ how:"how-to-play.html", words:"words/", about:"about.html" }, pt:{ how:"pt/como-jogar.html", words:"pt/palavras/", about:"pt/sobre.html" }, es:{ how:"es/como-jugar.html", words:"es/palabras/", about:"es/acerca.html" } };
+  document.querySelectorAll(".splashnav a[data-page]").forEach(a => a.href = pages[lang][a.dataset.page]);
   document.querySelectorAll("#langRow button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
 }
 
